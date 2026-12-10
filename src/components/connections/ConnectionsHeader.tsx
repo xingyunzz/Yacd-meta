@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { Layers, Pause, Play, Sliders, X } from '~/components/shared/FeatherIcons';
 import {
@@ -14,6 +13,7 @@ import {
   HeaderTitle,
   PageHeader,
 } from '~/components/shared/PageHeader';
+import { t } from '~/i18n/en';
 
 import s from './ConnectionsHeader.module.scss';
 
@@ -53,8 +53,6 @@ export function ConnectionsHeader({
   onCloseAll,
   onOpenSettings,
 }: Props) {
-  const { t } = useTranslation();
-
   return (
     <PageHeader>
       <HeaderTitle>{t('Connections')}</HeaderTitle>

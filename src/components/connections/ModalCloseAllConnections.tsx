@@ -1,8 +1,8 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import Button from '~/components/shared/Button';
 import Modal from '~/components/shared/Modal';
+import { t } from '~/i18n/en';
 
 import s from './ModalCloseAllConnections.module.scss';
 
@@ -21,7 +21,6 @@ export default function Comp({
   onRequestClose,
   primaryButtonOnTap,
 }: Props) {
-  const { t } = useTranslation();
   const primaryButtonRef = useRef<HTMLButtonElement | null>(null);
   const onAfterOpen = useCallback(() => {
     if (primaryButtonRef.current) {

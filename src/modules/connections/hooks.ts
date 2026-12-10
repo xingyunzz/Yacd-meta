@@ -3,6 +3,7 @@ import * as React from 'react';
 
 import { ConnectionItem } from '~/api/connections';
 import * as connAPI from '~/api/connections';
+import { t } from '~/i18n/en';
 import {
   closedConnectionsState,
   connectionsState,
@@ -206,7 +207,6 @@ export function useConnectionFilters({
   columns,
   sourceMap,
   settings,
-  t,
 }: {
   conns: FormattedConn[];
   closedConns: FormattedConn[];
@@ -214,7 +214,6 @@ export function useConnectionFilters({
   columns: ConnectionColumn[];
   sourceMap: SourceMapItem[];
   settings: ConnectionSettings;
-  t: (key: string) => string;
 }) {
   const [filterKeyword, setFilterKeyword] = useState('');
   const [columnFilters, setColumnFilters] = useState<ColumnFilters>({});
@@ -291,7 +290,7 @@ export function useConnectionFilters({
         label: getNameFromSource(o.value, sourceMap).trim() || t('internel'),
       }));
     },
-    [tabBaseConns, activeColumnFilters, columnFilters, sourceMap, t],
+    [tabBaseConns, activeColumnFilters, columnFilters, sourceMap],
   );
 
   const isFiltering = filterKeyword !== '' || activeColumnFilters.length > 0;

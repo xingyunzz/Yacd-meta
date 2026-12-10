@@ -1,13 +1,12 @@
 import cx from 'clsx';
-import type { TFunction } from 'i18next';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import Button from '~/components/shared/Button';
 import { AlertCircle, CheckCircle, Eye, EyeOff } from '~/components/shared/FeatherIcons';
 import { SegmentedControl } from '~/components/shared/SegmentedControl';
 import SvgYacd from '~/components/shared/SvgYacd';
 import { useToggle } from '~/hooks/basic';
+import { t } from '~/i18n/en';
 import { useBackendConfigForm } from '~/modules/backend/hooks';
 import type { ConnectionTestResult, Protocol } from '~/modules/backend/utils';
 import type { ClashAPIConfigWithAddedAt } from '~/store/types';
@@ -25,7 +24,7 @@ type Props = {
   onUpdateConfig: (prev: ClashAPIConfig, next: ClashAPIConfig) => void;
 };
 
-function describeTestFailure(result: Exclude<ConnectionTestResult, { ok: true }>, t: TFunction) {
+function describeTestFailure(result: Exclude<ConnectionTestResult, { ok: true }>) {
   switch (result.reason) {
     case 'unreachable':
       return t('backend_test_unreachable');
@@ -49,7 +48,6 @@ export default function APIConfig({
   onSelectConfig,
   onUpdateConfig,
 }: Props) {
-  const { t } = useTranslation();
   const [showSecret, toggleSecret] = useToggle();
   const {
     protocol,
@@ -179,7 +177,7 @@ export default function APIConfig({
             ) : testResult ? (
               <span className={s.error}>
                 <AlertCircle size={14} />
-                {describeTestFailure(testResult, t)}
+                {describeTestFailure(testResult)}
               </span>
             ) : baseURLPreview ? (
               <span className={s.preview}>{baseURLPreview}</span>

@@ -1,13 +1,12 @@
 import cx from 'clsx';
 import { formatDistanceToNow } from 'date-fns';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import type { RuleExtra } from '~/api/rules';
 import { FileText, Globe, Hash, Link, Shield, Zap } from '~/components/shared/FeatherIcons';
 import { Skeleton, SkeletonText } from '~/components/shared/Skeleton';
 import SwitchThemed from '~/components/shared/SwitchThemed';
-import { getDateFnsLocale } from '~/misc/date-locale';
+import { t } from '~/i18n/en';
 import { useToggleRuleDisabled } from '~/modules/rules/hooks';
 import {
   isLogicPayload,
@@ -45,15 +44,10 @@ function getIconFor(type: string) {
   }
 }
 
-const compactFormatters = new Map<string, Intl.NumberFormat>();
-function formatCompact(n: number, language: string): string {
-  let f = compactFormatters.get(language);
-  if (!f) {
-    f = new Intl.NumberFormat(language, { notation: 'compact', maximumFractionDigits: 1 });
-    compactFormatters.set(language, f);
-  }
-  return f.format(n);
-}
+const compactFormatter = new Intl.NumberFormat('en-US', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
 
 /** GeoSite/GeoIP 的条目数后端直接给，RuleSet 的要去提供商表里查 */
 function getEntryCount({
@@ -126,7 +120,6 @@ type Props = {
 };
 
 function Rule({ type, payload, proxy, id, size, extra, apiConfig, provider, totalEvals }: Props) {
-  const { t, i18n } = useTranslation();
   const { toggleRule, isPending } = useToggleRuleDisabled(apiConfig);
   const disabled = extra?.disabled ?? false;
   const entryCount = getEntryCount({ type, payload, size, provider });
@@ -136,15 +129,14 @@ function Rule({ type, payload, proxy, id, size, extra, apiConfig, provider, tota
   if (extra && funnel) {
     const lines = [
       t('rule_funnel_tip', {
-        reached: funnel.reached.toLocaleString(i18n.language),
-        hits: funnel.hits.toLocaleString(i18n.language),
+        reached: funnel.reached.toLocaleString('en-US'),
+        hits: funnel.hits.toLocaleString('en-US'),
         share: formatShare(funnel.hitRatio),
       }),
       funnel.hits > 0
         ? t('rule_last_hit', {
             time: formatDistanceToNow(new Date(extra.hitAt), {
               addSuffix: true,
-              locale: getDateFnsLocale(i18n.language),
             }),
           })
         : t('rule_never_hit'),
@@ -196,7 +188,7 @@ function Rule({ type, payload, proxy, id, size, extra, apiConfig, provider, tota
       {funnel ? (
         <span className={cx(s.hits, { [s.noHits]: funnel.hits === 0 })} title={funnelTitle}>
           <FunnelBar reachedRatio={funnel.reachedRatio} hitRatio={funnel.hitRatio} />
-          <span className={s.hitCount}>{formatCompact(funnel.hits, i18n.language)}</span>
+          <span className={s.hitCount}>{compactFormatter.format(funnel.hits)}</span>
           <span className={s.hitShare}>{formatShare(funnel.hitRatio)}</span>
         </span>
       ) : null}
@@ -229,7 +221,6 @@ export function RuleSkeleton({ payloadWidth }: { payloadWidth: string }) {
 }
 
 export function RuleListHeader() {
-  const { t } = useTranslation();
   return (
     <div className={cx(s.rule, s.header)}>
       <span className={s.switch} />

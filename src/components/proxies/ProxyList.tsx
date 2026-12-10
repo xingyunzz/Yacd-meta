@@ -1,7 +1,7 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
+import { t } from '~/i18n/en';
 import { getProxyLatency } from '~/modules/proxies/utils';
 import { DelayMapping, ProxiesMapping } from '~/store/types';
 
@@ -106,7 +106,6 @@ export function ProxyListGroupedByProvider({
   isSelectable,
   itemOnTapCallback,
 }: ProxyListProps) {
-  const { t } = useTranslation();
   // Group proxy names by their providerName
   const groups: { label: string; names: string[] }[] = React.useMemo(() => {
     const map = new Map<string, string[]>();

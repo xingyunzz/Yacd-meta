@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
+import { t } from '~/i18n/en';
 import {
   useCloseConnections,
   useConnectionColumns,
@@ -42,7 +42,6 @@ type Props = {
 };
 
 export default function Connections({ apiConfig, appConfig }: Props) {
-  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<ConnTabKey>('active');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
@@ -80,7 +79,6 @@ export default function Connections({ apiConfig, appConfig }: Props) {
     columns: visibleColumns,
     sourceMap,
     settings,
-    t,
   });
 
   const stats = useConnectionStats(conns, total);

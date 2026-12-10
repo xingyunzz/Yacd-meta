@@ -1,5 +1,4 @@
 import '~/styles/main.scss';
-import './misc/i18n';
 
 import React from 'react';
 import { createRoot } from 'react-dom/client';

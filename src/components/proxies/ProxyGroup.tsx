@@ -1,9 +1,9 @@
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 import { LuPin, LuPinOff } from 'react-icons/lu';
 
 import Collapsible from '~/components/shared/Collapsible';
 import { useVersion } from '~/hooks/useVersion';
+import { t } from '~/i18n/en';
 import {
   useFilterAwareCollapse,
   useFilteredAndSorted,
@@ -62,7 +62,6 @@ export const ProxyGroup = memo(function ProxyGroup({
   apiConfig,
   appConfig,
 }: Props) {
-  const { t } = useTranslation();
   const group = proxies[name] as ProxyItem & { all?: string[]; now?: string; fixed?: string };
   const { all: allItems = [], type, now, fixed } = group || {};
   // 组名本身命中搜索时，整组节点原样展示，不再逐个过滤

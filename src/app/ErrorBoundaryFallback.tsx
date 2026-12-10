@@ -1,8 +1,8 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import SvgGithub from '~/components/shared/SvgGithub';
 import SvgYacd from '~/components/shared/SvgYacd';
+import { t } from '~/i18n/en';
 
 import s0 from './ErrorBoundaryFallback.module.scss';
 
@@ -22,7 +22,6 @@ function openBackendSettings(e: React.MouseEvent) {
 }
 
 function ErrorBoundaryFallback({ message, detail }: Props) {
-  const { t } = useTranslation();
   return (
     <div className={s0.root}>
       <div className={s0.yacd}>

@@ -1,7 +1,6 @@
 import cx from 'clsx';
 import { useAtomValue } from 'jotai';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 import { FcDocument, FcGlobe, FcLink, FcRuler, FcSettings } from 'react-icons/fc';
 import { LuBox } from 'react-icons/lu';
 import { Link, useLocation } from 'react-router-dom';
@@ -10,6 +9,7 @@ import { BackendSwitcher } from '~/components/backend/BackendSwitcher';
 import { ThemeSwitcher } from '~/components/shared/ThemeSwitcher';
 import { useSlidingIndicator } from '~/hooks/useSlidingIndicator';
 import { useVersionNoSuspense } from '~/hooks/useVersion';
+import { t } from '~/i18n/en';
 import {
   clashAPIConfigAtom,
   clashAPIConfigsAtom,
@@ -83,7 +83,6 @@ export default function SideBar() {
   const apiConfig = useAtomValue(clashAPIConfigAtom);
   const apiConfigs = useAtomValue(clashAPIConfigsAtom);
   const selectedClashAPIConfigIndex = useAtomValue(selectedClashAPIConfigIndexAtom);
-  const { t } = useTranslation();
   const location = useLocation();
   const { containerRef, indicatorRef } = useSlidingIndicator('[aria-current="page"]');
 

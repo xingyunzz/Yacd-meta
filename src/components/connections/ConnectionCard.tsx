@@ -1,9 +1,7 @@
 import cx from 'clsx';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { ArrowDown, ArrowUp, X } from '~/components/shared/FeatherIcons';
-import { getDateFnsLocale } from '~/misc/date-locale';
 import prettyBytes from '~/misc/pretty-bytes';
 import { formatElapsed } from '~/modules/connections/utils';
 import { FormattedConn } from '~/store/connections';
@@ -17,9 +15,7 @@ interface Props {
 }
 
 const ConnectionCard = React.memo(function ConnectionCard({ conn, onDisconnect, onClick }: Props) {
-  const { i18n } = useTranslation();
-
-  const timeAgo = formatElapsed(conn.start, getDateFnsLocale(i18n.language));
+  const timeAgo = formatElapsed(conn.start);
   const busy = (conn.downloadSpeedCurr ?? 0) + (conn.uploadSpeedCurr ?? 0) > 0;
 
   return (

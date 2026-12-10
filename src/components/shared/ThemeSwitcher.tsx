@@ -1,16 +1,15 @@
 import { domAnimation, LazyMotion, m } from 'framer-motion';
 import { useAtomValue } from 'jotai';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { Tooltip } from '~/components/shared/Tooltip';
+import { t } from '~/i18n/en';
 import { switchTheme, themeAtom } from '~/store/app';
 
 import s from './ThemeSwitcher.module.scss';
 
 export function ThemeSwitcher() {
   const theme = useAtomValue(themeAtom);
-  const { t } = useTranslation();
 
   const themeIcon = React.useMemo(() => {
     switch (theme) {

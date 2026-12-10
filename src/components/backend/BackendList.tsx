@@ -1,9 +1,9 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { Edit3, Eye, EyeOff, Trash2 } from '~/components/shared/FeatherIcons';
 import { useToggle } from '~/hooks/basic';
+import { t } from '~/i18n/en';
 import type { ClashAPIConfigWithAddedAt } from '~/store/types';
 import type { ClashAPIConfig } from '~/types';
 
@@ -63,7 +63,6 @@ function Item({
   onSelect: (x: ClashAPIConfig) => void;
   onEdit: (x: ClashAPIConfig) => void;
 }) {
-  const { t } = useTranslation();
   const [show, toggle] = useToggle();
   const SecretIcon = show ? EyeOff : Eye;
 

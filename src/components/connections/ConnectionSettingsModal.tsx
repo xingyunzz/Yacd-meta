@@ -1,11 +1,11 @@
 import * as Tabs from '@radix-ui/react-tabs';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { Columns, Sliders, Tag, Trash2, X } from '~/components/shared/FeatherIcons';
 import Modal from '~/components/shared/Modal';
 import Switch from '~/components/shared/SwitchThemed';
 import { useSlidingIndicator } from '~/hooks/useSlidingIndicator';
+import { t } from '~/i18n/en';
 import { ConnectionColumn, ConnectionSettings, SourceMapItem } from '~/modules/connections/utils';
 
 import { ColumnsEditor } from './ColumnsEditor';
@@ -42,7 +42,6 @@ export default function ConnectionSettingsModal({
   sourceMap,
   setSourceMap,
 }: Props) {
-  const { t } = useTranslation();
   const [pane, setPane] = React.useState<PaneId>('general');
   // Escape cancels a column drag; it must not also close the dialog.
   const [isDragging, setIsDragging] = React.useState(false);

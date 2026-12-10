@@ -8,7 +8,7 @@ export const errors: { default: ErrorInfo; [code: number]: ErrorInfo } = {
     detail: 'This browser does not support "fetch", please choose another one.',
   },
   default: {
-    message: '出错了!\n 请尝试清理缓存和Cookie后重试',
+    message: 'Something went wrong. Clear the browser cache and cookies, then try again.',
   },
 };
 

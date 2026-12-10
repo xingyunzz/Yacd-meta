@@ -1,9 +1,9 @@
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { DualListEditor, type DualListItemContext } from '~/components/shared/DualListEditor';
 import Select from '~/components/shared/Select';
 import Switch from '~/components/shared/SwitchThemed';
+import { t } from '~/i18n/en';
 import { useCurrentTabTitle } from '~/modules/title/hooks';
 import {
   NEW_TEXT_SEGMENT,
@@ -33,7 +33,6 @@ type Props = {
 
 /** TabTitleSettings edits which pieces the browser tab title is built from, and in what order. */
 export function TabTitleSettings({ config, onChange }: Props) {
-  const { t } = useTranslation();
   const preview = useCurrentTabTitle();
   // 可添加区里的「自定义文本」是无限供应的：它总带着一个还没用过的 id，被拖走或添加后换新的
   const [nextTextId, setNextTextId] = useState(newTextSegmentId);

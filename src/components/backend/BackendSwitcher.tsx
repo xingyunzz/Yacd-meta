@@ -1,10 +1,10 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 import { LuCheck, LuChevronsUpDown, LuSettings2 } from 'react-icons/lu';
 import { Link } from 'react-router-dom';
 
 import { Popover } from '~/components/shared/Popover';
+import { t } from '~/i18n/en';
 import { useBackendReachability } from '~/modules/backend/hooks';
 import type { ConnectionTestResult } from '~/modules/backend/utils';
 import type { ClashAPIConfig } from '~/types';
@@ -26,7 +26,6 @@ const statusClass = { checking: s.pending, connected: s.ok, unreachable: s.fail 
 
 /** BackendSwitcher is the sidebar control that lists saved backends and switches between them. */
 export function BackendSwitcher({ apiConfigs, selectedIndex, status, onSelect }: Props) {
-  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const close = useCallback(() => setIsOpen(false), []);
   const toggle = useCallback(() => setIsOpen((v) => !v), []);
@@ -78,7 +77,7 @@ export function BackendSwitcher({ apiConfigs, selectedIndex, status, onSelect }:
                     <span
                       className={cx(s.itemStatus, { [s.itemStatusFail]: result?.ok === false })}
                     >
-                      {statusText(result, t)}
+                      {statusText(result)}
                     </span>
                   </span>
                   {isSelected ? <LuCheck className={s.check} /> : null}
@@ -108,7 +107,7 @@ function statusDotClass(result: ConnectionTestResult | undefined) {
   return result.ok ? s.ok : s.fail;
 }
 
-function statusText(result: ConnectionTestResult | undefined, t: (key: string) => string) {
+function statusText(result: ConnectionTestResult | undefined) {
   if (!result) return t('backend_checking');
   if (result.ok) return result.version || t('backend_test_ok');
   switch (result.reason) {

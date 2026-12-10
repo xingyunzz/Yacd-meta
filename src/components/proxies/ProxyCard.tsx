@@ -1,8 +1,8 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { ChevronDown, Zap } from '~/components/shared/FeatherIcons';
+import { t } from '~/i18n/en';
 import { getLatencyColor } from '~/modules/proxies/utils';
 import { DelayMapping } from '~/store/types';
 
@@ -51,7 +51,6 @@ export function ProxyCardHeader({
   isTesting?: boolean;
   extraActions?: React.ReactNode;
 }) {
-  const { t } = useTranslation();
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ') {

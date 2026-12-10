@@ -1,10 +1,10 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 import { RowComponentProps, List as VirtualList } from 'react-window';
 
 import { PageHeaderSkeleton } from '~/components/shared/PageHeader';
 import { useMediaQuery } from '~/hooks/useMediaQuery';
+import { t } from '~/i18n/en';
 import { useRulesPage, useUpdateAllRuleProviderItems } from '~/modules/rules/hooks';
 import { RULE_ROW_HEIGHT, RULE_ROW_HEIGHT_NARROW, type RulesRowProps } from '~/modules/rules/utils';
 import { ClashAPIConfig } from '~/types';
@@ -48,7 +48,6 @@ const SKELETON_PAYLOAD_WIDTHS = ['46%', '31%', '58%', '24%', '39%', '52%', '28%'
 const SKELETON_ROW_COUNT = 16;
 
 function RulesSkeleton() {
-  const { t } = useTranslation();
   const isNarrow = useMediaQuery('(max-width: 768px)');
   const rowHeight = isNarrow ? RULE_ROW_HEIGHT_NARROW : RULE_ROW_HEIGHT;
 
@@ -80,7 +79,6 @@ function RulesSkeleton() {
 }
 
 function RulesContent({ apiConfig }: RulesProps) {
-  const { t, i18n } = useTranslation();
   const {
     rules,
     provider,
@@ -172,7 +170,7 @@ function RulesContent({ apiConfig }: RulesProps) {
             <span>{t('rules_shown', { count: rowCount })}</span>
             {isRulesTab && totalEvals > 0 ? (
               <span title={t('rule_funnel_legend')}>
-                {t('rules_total_evals', { total: totalEvals.toLocaleString(i18n.language) })}
+                {t('rules_total_evals', { total: totalEvals.toLocaleString('en-US') })}
               </span>
             ) : null}
           </div>

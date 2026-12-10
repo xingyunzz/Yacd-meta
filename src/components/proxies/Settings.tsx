@@ -1,8 +1,8 @@
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { SegmentedControl } from '~/components/shared/SegmentedControl';
 import Switch from '~/components/shared/SwitchThemed';
+import { t } from '~/i18n/en';
 import {
   getProxySortDirection,
   getProxySortKey,
@@ -76,8 +76,6 @@ function ClearableInput({
 }
 
 export default function Settings({ appConfig }: Props) {
-  const { t } = useTranslation();
-
   const handleLatencyUrlChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => updateAppConfig('latencyTestUrl', e.target.value),
     [],
@@ -100,7 +98,7 @@ export default function Settings({ appConfig }: Props) {
         value: ms,
         label: t('secs', { n: Math.round(ms / 100) / 10 }),
       })),
-    [t],
+    [],
   );
 
   const latencyTimeoutOptions = useMemo(
@@ -123,7 +121,7 @@ export default function Settings({ appConfig }: Props) {
       { value: 'Latency' as const, label: withArrow('Latency', t('sort_latency')) },
       { value: 'Name' as const, label: withArrow('Name', t('sort_name')) },
     ];
-  }, [sortKey, sortDirection, t]);
+  }, [sortKey, sortDirection]);
 
   const handleSortChange = useCallback(
     (key: ProxySortKey) =>

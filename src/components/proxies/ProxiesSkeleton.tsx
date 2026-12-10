@@ -1,8 +1,8 @@
 import cx from 'clsx';
-import { useTranslation } from 'react-i18next';
 
 import { PageHeaderSkeleton } from '~/components/shared/PageHeader';
 import { Skeleton, SkeletonText } from '~/components/shared/Skeleton';
+import { t } from '~/i18n/en';
 import { splitItemsByLayout } from '~/modules/proxies/utils';
 
 import s0 from './Proxies.module.scss';
@@ -14,7 +14,6 @@ import { ProxyCard } from './ProxyCard';
 const NAME_WIDTHS = ['34%', '22%', '41%', '27%', '30%', '19%'];
 
 export function ProxiesSkeleton({ proxiesLayout }: { proxiesLayout: string }) {
-  const { t } = useTranslation();
   const columns = splitItemsByLayout(NAME_WIDTHS, proxiesLayout);
 
   return (

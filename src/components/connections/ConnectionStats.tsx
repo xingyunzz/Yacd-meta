@@ -1,8 +1,8 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { SkeletonText } from '~/components/shared/Skeleton';
+import { t } from '~/i18n/en';
 import prettyBytes from '~/misc/pretty-bytes';
 
 import s from './ConnectionStats.module.scss';
@@ -70,8 +70,6 @@ export function ConnectionStats({
   downloadTotal,
   uploadTotal,
 }: Props) {
-  const { t } = useTranslation();
-
   const [dlValue, dlUnit] = splitBytes(downloadSpeed);
   const [ulValue, ulUnit] = splitBytes(uploadSpeed);
   const [totalValue, totalUnit] = splitBytes(downloadTotal + uploadTotal);

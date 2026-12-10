@@ -1,5 +1,3 @@
-import { useTranslation } from 'react-i18next';
-
 import {
   HeaderActions,
   HeaderButton,
@@ -11,6 +9,7 @@ import {
 } from '~/components/shared/PageHeader';
 import { RotateIcon } from '~/components/shared/RotateIcon';
 import { TextFilter } from '~/components/shared/TextFilter';
+import { t } from '~/i18n/en';
 import type { RulesTabKey } from '~/modules/rules/utils';
 import { ruleFilterText } from '~/store/rules';
 
@@ -38,8 +37,6 @@ export function RulesHeader({
   onUpdateAllProviders,
   isUpdatingProviders,
 }: Props) {
-  const { t } = useTranslation();
-
   return (
     <PageHeader>
       <HeaderTitle>{t('Rules')}</HeaderTitle>

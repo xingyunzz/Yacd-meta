@@ -18,9 +18,5 @@ declare module '*.module.scss' {
   export default classes;
 }
 
-interface Window {
-  i18n: any;
-}
-
 // webpack definePlugin replacing variables
 declare const __VERSION__: string;

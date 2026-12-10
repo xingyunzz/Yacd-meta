@@ -10,7 +10,7 @@ import * as React from 'react';
 
 import * as connAPI from '~/api/connections';
 import * as proxiesAPI from '~/api/proxies';
-import i18n from '~/misc/i18n';
+import { t } from '~/i18n/en';
 import { readErrorMessage } from '~/misc/request-helper';
 import { updateCollapsibleIsOpenBulk } from '~/store/app';
 import {
@@ -228,7 +228,7 @@ export function useSwitchProxy(apiConfig: ClashAPIConfig, autoCloseOldConns: boo
     onError: (err, { groupName }, ctx) => {
       console.error('Error switch proxy', err);
       if (ctx?.snapshot) queryClient.setQueryData(queryKey, ctx.snapshot);
-      toast('error', i18n.t('switch_proxy_failed', { group: groupName, message: err.message }));
+      toast('error', t('switch_proxy_failed', { group: groupName, message: err.message }));
     },
     onSuccess: (_data, switchTo) => {
       if (!autoCloseOldConns) return;
@@ -261,7 +261,7 @@ export function useResumeAutomaticSelection(
       console.error('Error resume automatic selection', err);
       toast(
         'error',
-        i18n.t('resume_automatic_selection_failed', { group: groupName, message: err.message }),
+        t('resume_automatic_selection_failed', { group: groupName, message: err.message }),
       );
     },
     onSuccess: async (_data, groupName) => {
@@ -343,7 +343,7 @@ export function useTestProxyLatency(apiConfig: ClashAPIConfig, appConfig: Proxie
       const failed = Boolean(message) || number === undefined;
       setDelayPatch(name, { number, failed, testing: false });
       if (failed && !options?.silent) {
-        toast('error', i18n.t('test_latency_failed', { name, message: message || 'Timeout' }));
+        toast('error', t('test_latency_failed', { name, message: message || 'Timeout' }));
       }
     },
     [apiConfig, latencyTestUrl, latencyTestTimeout, latencyTestExpectedStatus],

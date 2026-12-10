@@ -1,8 +1,8 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { Grid, Layers, Server } from '~/components/shared/FeatherIcons';
+import { t } from '~/i18n/en';
 import type { GroupKindFilter as Filter } from '~/modules/proxies/hooks';
 
 import s from './GroupKindFilter.module.scss';
@@ -20,7 +20,6 @@ type Props = {
 };
 
 export function GroupKindFilter({ value, onChange, counts }: Props) {
-  const { t } = useTranslation();
   return (
     <div className={s.bar} role="radiogroup" aria-label={t('proxy_groups')}>
       {OPTIONS.map(({ value: v, labelKey, Icon }) => {

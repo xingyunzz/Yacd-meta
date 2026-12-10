@@ -1,5 +1,3 @@
-import { useTranslation } from 'react-i18next';
-
 import { Pause, Play, Trash2 } from '~/components/shared/FeatherIcons';
 import {
   HeaderActions,
@@ -13,6 +11,7 @@ import {
 } from '~/components/shared/PageHeader';
 import Select from '~/components/shared/Select';
 import { TextFilter } from '~/components/shared/TextFilter';
+import { t } from '~/i18n/en';
 import { LOG_LEVEL_OPTIONS } from '~/modules/logs/utils';
 import { logFilterText } from '~/store/logs';
 
@@ -27,8 +26,6 @@ type Props = {
 };
 
 export function LogsHeader({ logLevel, setLogLevel, isPaused, toggleIsPaused, onClear }: Props) {
-  const { t } = useTranslation();
-
   return (
     <PageHeader>
       <HeaderTitle>{t('Logs')}</HeaderTitle>

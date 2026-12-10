@@ -1,8 +1,8 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { ArrowDown } from '~/components/shared/FeatherIcons';
+import { t } from '~/i18n/en';
 import { useFilteredLogs, useLogsPage } from '~/modules/logs/hooks';
 import { LOG_TYPES } from '~/modules/logs/utils';
 import { clearLogsAtom, logsForDisplayAtom, logStreamLevelAtom } from '~/store/logs';
@@ -31,7 +31,6 @@ type Props = {
 };
 
 export default function Logs({ logLevel: coreLevel, apiConfig, logStreamingPaused }: Props) {
-  const { t } = useTranslation();
   const [levelOverride, setLogLevel] = useAtom(logStreamLevelAtom);
   const logLevel = levelOverride ?? coreLevel;
   const logs = useAtomValue(logsForDisplayAtom);

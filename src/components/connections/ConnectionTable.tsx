@@ -1,12 +1,11 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 import { RowComponentProps, List as VirtualList } from 'react-window';
 
 import { ArrowDown, ArrowUp, ChevronDown, Sliders, X } from '~/components/shared/FeatherIcons';
 import { Skeleton, SkeletonText } from '~/components/shared/Skeleton';
 import { useMediaQuery } from '~/hooks/useMediaQuery';
-import { getDateFnsLocale } from '~/misc/date-locale';
+import { t } from '~/i18n/en';
 import prettyBytes from '~/misc/pretty-bytes';
 import { useElementWidth } from '~/modules/connections/hooks';
 import {
@@ -78,7 +77,6 @@ function Cell({
   conn,
   isClosed,
   fullChain,
-  locale,
   switchableGroups,
   activeSwitcherGroup,
   onSelectProxyGroup,
@@ -89,7 +87,6 @@ function Cell({
   conn: FormattedConn;
   isClosed: boolean;
   fullChain: boolean;
-  locale: ReturnType<typeof getDateFnsLocale>;
   switchableGroups: ReadonlySet<string>;
   activeSwitcherGroup: string | null;
   onSelectProxyGroup: (groupName: string, conn: FormattedConn) => void;
@@ -233,9 +230,7 @@ function Cell({
     default: {
       switch (column.id) {
         case 'start':
-          return (
-            <span className={s.num}>{isClosed ? '—' : formatElapsed(conn.start, locale)}</span>
-          );
+          return <span className={s.num}>{isClosed ? '—' : formatElapsed(conn.start)}</span>;
         case 'download':
         case 'upload':
           return <span className={s.num}>{prettyBytes((conn as any)[column.id])}</span>;
@@ -278,7 +273,6 @@ type RowProps = {
   gridTemplate: string;
   isClosed: boolean;
   fullChain: boolean;
-  locale: ReturnType<typeof getDateFnsLocale>;
   switchableGroups: ReadonlySet<string>;
   activeSwitcherGroup: string | null;
   onSelectProxyGroup: (groupName: string, conn: FormattedConn) => void;
@@ -296,7 +290,6 @@ function DesktopRow({
   gridTemplate,
   isClosed,
   fullChain,
-  locale,
   switchableGroups,
   activeSwitcherGroup,
   onSelectProxyGroup,
@@ -333,7 +326,6 @@ function DesktopRow({
               conn={conn}
               isClosed={isClosed}
               fullChain={fullChain}
-              locale={locale}
               switchableGroups={switchableGroups}
               activeSwitcherGroup={activeSwitcherGroup}
               onSelectProxyGroup={onSelectProxyGroup}
@@ -397,7 +389,6 @@ export default function ConnectionTable({
   activeSwitcherGroup,
   onSelectProxyGroup,
 }: Props) {
-  const { t, i18n } = useTranslation();
   // 同一时间只开一列的筛选弹层
   const [openFilterId, setOpenFilterId] = React.useState<string | null>(null);
   const closeFilter = React.useCallback(() => setOpenFilterId(null), []);
@@ -406,8 +397,6 @@ export default function ConnectionTable({
   const isMobile = useMediaQuery('(max-width: 768px)');
   const [containerRef, containerWidth] = useElementWidth<HTMLDivElement>();
   const headRef = React.useRef<HTMLDivElement>(null);
-
-  const locale = getDateFnsLocale(i18n.language);
 
   const { widths, tableWidth } = React.useMemo(
     () => computeWidths(columns, containerWidth),
@@ -449,7 +438,7 @@ export default function ConnectionTable({
 
   const formatSwitchGroupTip = React.useCallback(
     (group: string) => t('switcher_switch_group_tip', { group }),
-    [t],
+    [],
   );
 
   const rowProps = React.useMemo<RowProps>(
@@ -461,7 +450,6 @@ export default function ConnectionTable({
       gridTemplate,
       isClosed,
       fullChain,
-      locale,
       switchableGroups,
       activeSwitcherGroup,
       onSelectProxyGroup,
@@ -477,7 +465,6 @@ export default function ConnectionTable({
       gridTemplate,
       isClosed,
       fullChain,
-      locale,
       switchableGroups,
       activeSwitcherGroup,
       onSelectProxyGroup,

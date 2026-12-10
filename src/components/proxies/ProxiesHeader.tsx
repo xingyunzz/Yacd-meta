@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { ChevronDown, ChevronUp, Sliders, Zap } from '~/components/shared/FeatherIcons';
 import {
@@ -15,6 +14,7 @@ import {
 import { Popover } from '~/components/shared/Popover';
 import { RotateIcon } from '~/components/shared/RotateIcon';
 import { TextFilter } from '~/components/shared/TextFilter';
+import { t } from '~/i18n/en';
 import { proxyFilterText } from '~/store/proxies';
 
 import s from './ProxiesHeader.module.scss';
@@ -62,8 +62,6 @@ export function ProxiesHeader({
   onUpdateAllProviders,
   isUpdatingProviders,
 }: Props) {
-  const { t } = useTranslation();
-
   return (
     <PageHeader>
       <HeaderTitle>{t('Proxies')}</HeaderTitle>

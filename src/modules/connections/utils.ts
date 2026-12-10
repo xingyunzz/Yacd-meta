@@ -1,4 +1,4 @@
-import { formatDistance, Locale } from 'date-fns';
+import { formatDistance } from 'date-fns';
 
 import { ConnectionItem } from '~/api/connections';
 import { FormattedConn } from '~/store/connections';
@@ -389,7 +389,7 @@ export function collectFilterOptions(
   }
 
   return [...options.values()].sort(
-    (a, b) => sectionRank(a) - sectionRank(b) || a.value.localeCompare(b.value),
+    (a, b) => sectionRank(a) - sectionRank(b) || a.value.localeCompare(b.value, 'en-US'),
   );
 }
 
@@ -403,7 +403,7 @@ export function sortConns(conns: FormattedConn[], sort: SortState): FormattedCon
     const x = (a as any)[key];
     const y = (b as any)[key];
     if (column.numeric) return (Number(x) - Number(y)) * factor;
-    return String(x ?? '').localeCompare(String(y ?? '')) * factor;
+    return String(x ?? '').localeCompare(String(y ?? ''), 'en-US') * factor;
   });
 }
 
@@ -465,15 +465,14 @@ export function applySourceNames(
 
 // formatDistance's output only depends on the elapsed time rounded to whole
 // minutes, but computing it is relatively expensive and it runs per visible
-// row per second — cache by (locale, minutes).
-const elapsedTextCache = new Map<string, string>();
-export function formatElapsed(ms: number, locale: Locale): string {
+// row per second. Cache the English text by elapsed minutes.
+const elapsedTextCache = new Map<number, string>();
+export function formatElapsed(ms: number): string {
   const minutes = Math.round(ms / 60000);
-  const key = `${locale.code}:${minutes}`;
-  let text = elapsedTextCache.get(key);
+  let text = elapsedTextCache.get(minutes);
   if (text === undefined) {
-    text = formatDistance(minutes * 60000, 0, { locale });
-    elapsedTextCache.set(key, text);
+    text = formatDistance(minutes * 60000, 0);
+    elapsedTextCache.set(minutes, text);
   }
   return text;
 }

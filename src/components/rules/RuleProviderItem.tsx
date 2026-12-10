@@ -1,11 +1,10 @@
 import { formatDistance } from 'date-fns';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import type { RuleProvider } from '~/api/rule-provider';
 import { Activity, Database, FileText } from '~/components/shared/FeatherIcons';
 import { RotateIcon } from '~/components/shared/RotateIcon';
-import { getDateFnsLocale } from '~/misc/date-locale';
+import { t } from '~/i18n/en';
 import { useUpdateRuleProviderItem } from '~/modules/rules/hooks';
 import { ClashAPIConfig } from '~/types';
 
@@ -30,11 +29,8 @@ function RuleProviderItemInner({
   apiConfig,
   usedBy,
 }: Props) {
-  const { t, i18n } = useTranslation();
   const [refresh, isRefreshing] = useUpdateRuleProviderItem(name, apiConfig);
-  const timeAgo = formatDistance(new Date(updatedAt), new Date(), {
-    locale: getDateFnsLocale(i18n.language),
-  });
+  const timeAgo = formatDistance(new Date(updatedAt), new Date());
   const shown = usedBy.slice(0, MAX_USAGE_SHOWN);
   const rest = usedBy.length - shown.length;
 

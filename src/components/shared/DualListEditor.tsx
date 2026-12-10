@@ -27,9 +27,9 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import cx from 'clsx';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { Menu, Plus, X } from '~/components/shared/FeatherIcons';
+import { t } from '~/i18n/en';
 
 import s from './DualListEditor.module.scss';
 
@@ -354,7 +354,6 @@ function Row({
   handleRef?: React.Ref<HTMLSpanElement>;
   handleProps?: React.HTMLAttributes<HTMLSpanElement>;
 }) {
-  const { t } = useTranslation();
   return (
     <div
       ref={ref}

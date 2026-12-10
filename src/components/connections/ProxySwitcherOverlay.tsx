@@ -1,11 +1,11 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 import { LuPin, LuPinOff } from 'react-icons/lu';
 
 import { ChevronRight, Filter, Search, X, Zap } from '~/components/shared/FeatherIcons';
 import { useMediaQuery } from '~/hooks/useMediaQuery';
 import { useVersionNoSuspense } from '~/hooks/useVersion';
+import { t } from '~/i18n/en';
 import {
   useDelayMapping,
   useResumeAutomaticSelection,
@@ -94,8 +94,6 @@ const SwitcherNodeList = memo(function SwitcherNodeList({
   onDrillGroup,
   onTestLatency,
 }: NodeListProps) {
-  const { t } = useTranslation();
-
   const sections = useMemo(() => {
     if (!groupByProvider) return [{ label: '', names: members }];
     const map = new Map<string, string[]>();
@@ -247,7 +245,6 @@ export default function ProxySwitcherOverlay({
   onCloseConns,
   onClose,
 }: Props) {
-  const { t } = useTranslation();
   const isMobile = useMediaQuery('(max-width: 768px)');
   const panelRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);

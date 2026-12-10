@@ -1,7 +1,7 @@
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { DualListEditor } from '~/components/shared/DualListEditor';
+import { t } from '~/i18n/en';
 import { CONNECTION_COLUMN_MAP, CONNECTION_COLUMNS } from '~/modules/connections/utils';
 
 type Props = {
@@ -27,8 +27,7 @@ export function ColumnsEditor({
   removeColumn,
   onDraggingChange,
 }: Props) {
-  const { t } = useTranslation();
-  const renderItem = React.useCallback((id: string) => t(CONNECTION_COLUMN_MAP[id].labelKey), [t]);
+  const renderItem = React.useCallback((id: string) => t(CONNECTION_COLUMN_MAP[id].labelKey), []);
 
   return (
     <DualListEditor

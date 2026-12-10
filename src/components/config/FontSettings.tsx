@@ -1,7 +1,6 @@
-import { useTranslation } from 'react-i18next';
-
 import Input from '~/components/shared/Input';
 import Select from '~/components/shared/Select';
+import { t } from '~/i18n/en';
 import { useFontSettings } from '~/modules/fonts/hooks';
 import type { EmojiFont } from '~/store/fonts';
 
@@ -9,7 +8,6 @@ import s0 from './Config.module.scss';
 
 /** 面板字体和 emoji 字体两项设置，渲染成配置页网格里的两格 */
 export function FontSettings() {
-  const { t } = useTranslation();
   const { uiFont, setUiFont, uiFontMissing, emojiFont, setEmojiFont } = useFontSettings();
 
   const emojiOptions: Array<[EmojiFont, string]> = [

@@ -1,9 +1,8 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { Check, Copy, X } from '~/components/shared/FeatherIcons';
-import { getDateFnsLocale } from '~/misc/date-locale';
+import { t } from '~/i18n/en';
 import prettyBytes from '~/misc/pretty-bytes';
 import { formatElapsed } from '~/modules/connections/utils';
 import { FormattedConn } from '~/store/connections';
@@ -127,7 +126,6 @@ export default function ConnectionDetailModal({
   onSelectProxyGroup,
   onRequestClose,
 }: Props) {
-  const { t, i18n } = useTranslation();
   const [showRaw, setShowRaw] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
   const copyTimerRef = React.useRef<number | null>(null);
@@ -155,8 +153,8 @@ export default function ConnectionDetailModal({
   const elapsed = React.useMemo(() => {
     if (!conn) return '';
     if (isClosed) return t('Closed');
-    return formatElapsed(conn.start, getDateFnsLocale(i18n.language));
-  }, [conn, isClosed, t, i18n.language]);
+    return formatElapsed(conn.start);
+  }, [conn, isClosed]);
 
   const metaRows = React.useMemo<MetaRow[]>(() => {
     if (!conn) return [];
@@ -178,7 +176,7 @@ export default function ConnectionDetailModal({
     }
     rows.push({ key: 'id', label: t('c_conn_id'), value: conn.id, mono: true });
     return rows;
-  }, [conn, t]);
+  }, [conn]);
 
   if (!conn) return null;
 

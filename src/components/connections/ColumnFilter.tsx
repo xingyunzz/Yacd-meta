@@ -1,10 +1,10 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { Filter } from '~/components/shared/FeatherIcons';
 import Input from '~/components/shared/Input';
 import { Popover } from '~/components/shared/Popover';
+import { t } from '~/i18n/en';
 import { ColumnFilterOption, ColumnFilters, ConnectionColumn } from '~/modules/connections/utils';
 
 import s from './ColumnFilter.module.scss';
@@ -30,7 +30,6 @@ function ColumnFilterPanel({
   onChange,
   autoFocus = true,
 }: PanelProps) {
-  const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const selectedSet = useMemo(() => new Set(selected), [selected]);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -127,7 +126,6 @@ export function ColumnFilterButton({
   getFilterOptions,
   onChange,
 }: ButtonProps) {
-  const { t } = useTranslation();
   const columnLabel = t(column.labelKey);
   const active = selected.length > 0;
 
@@ -174,7 +172,6 @@ export function MobileColumnFilter({
   setColumnFilter,
   getFilterOptions,
 }: MobileProps) {
-  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [columnId, setColumnId] = useState<string | null>(null);
 

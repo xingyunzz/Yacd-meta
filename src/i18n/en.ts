@@ -1,4 +1,4 @@
-export const data = {
+const messages: Readonly<Record<string, string>> = {
   All: 'All',
   Proxies: 'Proxies',
   Rules: 'Rules',
@@ -86,7 +86,6 @@ export const data = {
   provider_healthcheck_timeout: 'Provider Health Check Timeout',
   latency_test_expected_status: 'Expected Status',
   prefer_backend_test_url: "Prefer group's backend test URL",
-  lang: 'Language',
   proxy_provider: 'Proxy Provider',
   rule_provider: 'Rule Provider',
   update_all_rule_provider: 'Update all rule providers',
@@ -230,3 +229,11 @@ export const data = {
   switcher_enter_group: 'Open {{group}}',
   switcher_switch_group_tip: 'Switch node in {{group}}',
 };
+
+export function t(key: string, values?: Record<string, string | number | undefined>): string {
+  const message = Object.hasOwn(messages, key) ? messages[key] : key;
+  if (!values) return message;
+  return message.replace(/{{(\w+)}}/g, (placeholder, name: string) =>
+    String(values[name] ?? placeholder),
+  );
+}
