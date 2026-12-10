@@ -42,7 +42,6 @@
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0",
     "postcss": "8.5.32",
-    "postcss-preset-env": "^11.6.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sass": "1.108.2",
