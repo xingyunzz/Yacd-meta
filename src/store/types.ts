@@ -2,20 +2,6 @@ import type { ClashAPIConfig } from '~/types';
 
 export type ClashAPIConfigWithAddedAt = ClashAPIConfig & { addedAt?: number };
 
-export const TITLE_SEGMENT_KINDS = ['backend', 'version', 'appTitle', 'text'] as const;
-
-export type TitleSegmentKind = (typeof TITLE_SEGMENT_KINDS)[number];
-
-/** One piece of the tab title. `id` equals `kind`, except for text pieces, which can repeat. */
-export type TitleSegment = { id: string; kind: TitleSegmentKind; text?: string };
-
-export type TabTitleConfig = {
-  /** When false the tab shows the static page title. */
-  enabled: boolean;
-  segments: TitleSegment[];
-  /** Placed between consecutive segments. */
-  separator: string;
-};
 export type StateApp = {
   selectedClashAPIConfigIndex: number;
   clashAPIConfigs: ClashAPIConfigWithAddedAt[];
@@ -37,7 +23,6 @@ export type StateApp = {
   logStreamingPaused: boolean;
   proxiesLayout: string;
   proxyGroupByProvider: boolean;
-  tabTitle: TabTitleConfig;
 };
 
 // The log view reads the core's configured level when no local filter has been chosen.

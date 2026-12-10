@@ -11,23 +11,6 @@
   }
 }
 
-.section {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 24px;
-  align-items: start;
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-// 横跨整行的设置项，内容太宽放不进单列
-.fullRow {
-  grid-column: 1 / -1;
-  min-width: 0;
-}
-
 .label {
   padding: 10px 0 8px;
   font-size: 0.85rem;

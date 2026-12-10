@@ -4,7 +4,7 @@ import { selectAtom } from 'jotai/utils';
 import { DEFAULT_LATENCY_TEST_URL, PROVIDER_HEALTHCHECK_TIMEOUT } from '~/misc/constants';
 import { loadState, saveState } from '~/misc/storage';
 import { trimTrailingSlash } from '~/misc/utils';
-import { StateApp, TabTitleConfig, TITLE_SEGMENT_KINDS } from '~/store/types';
+import type { StateApp } from '~/store/types';
 import type { ClashAPIConfig } from '~/types';
 
 const store = getDefaultStore();
@@ -33,57 +33,21 @@ const defaultState: StateApp = {
   logStreamingPaused: false,
   proxiesLayout: 'double',
   proxyGroupByProvider: false,
-  tabTitle: {
-    enabled: true,
-    segments: [{ id: 'appTitle', kind: 'appTitle' }],
-    separator: ' ',
-  },
 };
 
-function readTabTitleConfig(value: unknown): TabTitleConfig {
-  if (!value || typeof value !== 'object') return defaultState.tabTitle;
-  const config = value as Partial<TabTitleConfig>;
-  if (
-    typeof config.enabled !== 'boolean' ||
-    typeof config.separator !== 'string' ||
-    !Array.isArray(config.segments)
-  ) {
-    return defaultState.tabTitle;
-  }
+const backendQueryKeys = ['hostname', 'port', 'secret'];
 
-  // 旧版标题包含流量统计。保留能显示的项目、顺序和用户输入的文本。
-  const segments: TabTitleConfig['segments'] = [];
-  const ids = new Set<string>();
-  for (const seg of config.segments) {
-    if (!seg || typeof seg.id !== 'string' || ids.has(seg.id)) continue;
-    if (!TITLE_SEGMENT_KINDS.includes(seg.kind)) continue;
-    if (
-      seg.kind === 'text'
-        ? !seg.id.startsWith('text:') || typeof seg.text !== 'string'
-        : seg.id !== seg.kind
-    )
-      continue;
-    // 旧默认布局在速率和页名之间放了一个点。去掉速率后别留下开头的分隔符。
-    if (!segments.length && seg.id === 'text:default' && seg.text === '·') continue;
-    ids.add(seg.id);
-    segments.push(seg);
-  }
-  return { enabled: config.enabled, separator: config.separator, segments };
-}
-
-function parseConfigQueryString() {
+function parseBackendQueryString() {
   const { search } = window.location;
   const collector: Record<string, string> = {};
   if (typeof search !== 'string' || search === '') return collector;
   const qs = search.replace(/^\?/, '').split('&');
   for (let i = 0; i < qs.length; i++) {
     const [k, v] = qs[i].split('=');
-    collector[k] = decodeURIComponent(v);
+    if (backendQueryKeys.includes(k)) collector[k] = decodeURIComponent(v);
   }
   return collector;
 }
-
-const backendQueryKeys = ['hostname', 'port', 'secret'];
 
 /**
  * 后端相关的 URL 参数只在本次加载生效一次，用完就从地址栏抹掉。
@@ -151,22 +115,26 @@ function applyBackendQueryString(s: StateApp, query: Record<string, string>, isF
 
 function createInitialAppState(): StateApp {
   const persisted = loadState();
-  if (persisted && typeof persisted === 'object') delete persisted.theme;
+  if (
+    persisted &&
+    typeof persisted === 'object' &&
+    ('theme' in persisted || 'tabTitle' in persisted)
+  ) {
+    delete persisted.theme;
+    delete persisted.tabTitle;
+    saveState(persisted);
+  }
   const s: StateApp = {
     ...defaultState,
     ...persisted,
     clashAPIConfigs: [...(persisted?.clashAPIConfigs ?? defaultState.clashAPIConfigs)],
   };
-  s.tabTitle = readTabTitleConfig(s.tabTitle);
-  const query = parseConfigQueryString();
+  const query = parseBackendQueryString();
 
   if (backendQueryKeys.some((key) => query[key])) {
     applyBackendQueryString(s, query, !persisted);
   }
 
-  if (query.title) {
-    document.title = decodeURIComponent(query.title);
-  }
   return s;
 }
 
@@ -182,7 +150,6 @@ export const clashAPIConfigAtom = atom((get) => {
 });
 export const collapsibleIsOpenAtom = atom((get) => get(appStateAtom).collapsibleIsOpen);
 export const logStreamingPausedAtom = atom((get) => get(appStateAtom).logStreamingPaused);
-export const tabTitleAtom = atom((get) => get(appStateAtom).tabTitle);
 
 function pickProxiesAppConfig(s: StateApp) {
   return {

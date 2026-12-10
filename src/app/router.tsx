@@ -1,7 +1,6 @@
 import { Suspense, useEffect, useSyncExternalStore } from 'react';
 
 import SideBar from '~/app/SideBar';
-import { Head } from '~/components/shared/Head';
 import Loading from '~/components/shared/Loading';
 
 import styles from '../App.module.scss';
@@ -64,7 +63,6 @@ export function AppRouter() {
 
   return (
     <div className={styles.app}>
-      <Head />
       <Suspense fallback={<Loading />}>
         {path === '/backend' ? (
           <BackendPage standalone />

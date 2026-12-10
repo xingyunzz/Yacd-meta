@@ -56,6 +56,6 @@ if (!res.ok) toast('error', await readErrorMessage(res));
 - **No ESLint**: TypeScript 7 removed the legacy JS compiler API, so `typescript-eslint` crashes on startup. `.oxlintrc.json` disables the `correctness` category and enables individual rules by name; add new rules individually rather than re-enabling categories (which pulls in React Compiler rules that misfire on this repo). Use the `oxlint-` prefix for inline suppressions.
 - **Import sorting belongs to oxfmt**: oxlint does not check import order. `.oxfmtrc.json` configures custom `sortImports` groups; run `bun format` to fix ordering, and do not switch to predefined groups (they reorder `.module.scss` and side-effect imports).
 - **Build output goes to `public/`**: `vite.config.mts` sets `build.outDir` to `public` for static hosting and gh-pages. Do not change it to `dist/`.
-- **URL query deep links**: On startup, `src/store/app.ts` parses `hostname`, `port`, `secret`, and `title` from URL query parameters. Keep this compatible when changing initialization or backend config code.
+- **URL query deep links**: On startup, `src/store/app.ts` parses `hostname`, `port`, and `secret` from URL query parameters. Keep this compatible when changing initialization or backend config code.
 - **Install script allowlist**: `package.json` restricts postinstall scripts via `trustedDependencies`. Keep non-allowlisted scripts such as `@parcel/watcher` blocked.
 - **Security**: Never write backend secrets, `.env` files, or credentials into repository files or git history.

@@ -17,7 +17,6 @@ import {
 } from '@dnd-kit/core';
 import {
   arrayMove,
-  rectSortingStrategy,
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
@@ -43,8 +42,6 @@ const isList = (id: UniqueIdentifier): id is ListId => id === ENABLED || id === 
 // dragged one: whatever is dropped there lands in its fixed place.
 const keepInPlace: SortingStrategy = () => null;
 
-export type DualListItemContext = { enabled: boolean; isOverlay: boolean };
-
 type Props = {
   enabledIds: string[];
   /**
@@ -56,14 +53,12 @@ type Props = {
   onChange: (ids: string[]) => void;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
-  renderItem: (id: string, ctx: DualListItemContext) => React.ReactNode;
+  renderItem: (id: string) => React.ReactNode;
   enabledTitle: string;
   availableTitle: string;
   enabledEmptyText: string;
   availableEmptyText: string;
   addLabel: string;
-  /** columns: two vertical lists side by side. wrap: two stacked lists of chips that wrap. */
-  layout?: 'columns' | 'wrap';
   onDraggingChange?: (dragging: boolean) => void;
 };
 
@@ -83,7 +78,6 @@ export function DualListEditor({
   enabledEmptyText,
   availableEmptyText,
   addLabel,
-  layout = 'columns',
   onDraggingChange,
 }: Props) {
   // Moves between lists go into this draft while the drag runs and are saved on drop, so
@@ -96,7 +90,6 @@ export function DualListEditor({
     () => getAvailableIds(enabledIds),
     [getAvailableIds, enabledIds],
   );
-  const isWrap = layout === 'wrap';
 
   const listOf = (id: UniqueIdentifier): ListId | null => {
     if (isList(id)) return id;
@@ -154,14 +147,9 @@ export function DualListEditor({
       if (current.includes(id)) return current;
       const overIndex = current.indexOf(String(over.id));
       if (overIndex < 0) return [...current, id];
-      // Insert on the side of the hovered item the dragged one's centre is on: left/right for
-      // chips in a row, above/below for a vertical list.
       const dragged = active.rect.current.translated;
       const after =
-        dragged != null &&
-        (isWrap
-          ? dragged.left + dragged.width / 2 > over.rect.left + over.rect.width / 2
-          : dragged.top + dragged.height / 2 > over.rect.top + over.rect.height / 2);
+        dragged != null && dragged.top + dragged.height / 2 > over.rect.top + over.rect.height / 2;
       const index = overIndex + (after ? 1 : 0);
       return [...current.slice(0, index), id, ...current.slice(index)];
     });
@@ -189,21 +177,20 @@ export function DualListEditor({
       onDragEnd={handleDragEnd}
       onDragCancel={finish}
     >
-      <div className={isWrap ? s.stack : s.grid}>
+      <div className={s.grid}>
         <ItemList
           id={ENABLED}
           title={enabledTitle}
           ids={enabledIds}
-          strategy={isWrap ? rectSortingStrategy : verticalListSortingStrategy}
+          strategy={verticalListSortingStrategy}
           emptyText={enabledEmptyText}
-          isWrap={isWrap}
         >
           {enabledIds.map((id) => (
             <SortableRow
               key={id}
               id={id}
               enabled
-              label={renderItem(id, { enabled: true, isOverlay: false })}
+              label={renderItem(id)}
               actionLabel={addLabel}
               onAction={() => onRemove(id)}
             />
@@ -215,14 +202,13 @@ export function DualListEditor({
           ids={availableIds}
           strategy={keepInPlace}
           emptyText={availableEmptyText}
-          isWrap={isWrap}
         >
           {availableIds.map((id) => (
             <SortableRow
               key={id}
               id={id}
               enabled={false}
-              label={renderItem(id, { enabled: false, isOverlay: false })}
+              label={renderItem(id)}
               actionLabel={addLabel}
               onAction={() => onAdd(id)}
             />
@@ -233,10 +219,7 @@ export function DualListEditor({
         {activeId ? (
           <Row
             enabled={listOf(activeId) === ENABLED}
-            label={renderItem(activeId, {
-              enabled: listOf(activeId) === ENABLED,
-              isOverlay: true,
-            })}
+            label={renderItem(activeId)}
             actionLabel={addLabel}
             isOverlay
           />
@@ -252,7 +235,6 @@ function ItemList({
   ids,
   strategy,
   emptyText,
-  isWrap,
   children,
 }: {
   id: ListId;
@@ -260,7 +242,6 @@ function ItemList({
   ids: string[];
   strategy: SortingStrategy;
   emptyText: string;
-  isWrap: boolean;
   children: React.ReactNode;
 }) {
   const { setNodeRef } = useDroppable({ id });
@@ -273,11 +254,7 @@ function ItemList({
       <SortableContext id={id} items={ids} strategy={strategy}>
         <div
           ref={setNodeRef}
-          className={cx(s.listBody, {
-            [s.listBodyEnabled]: id === ENABLED,
-            [s.listBodyAvailable]: id === AVAILABLE,
-            [s.listBodyWrap]: isWrap,
-          })}
+          className={cx(s.listBody, id === ENABLED ? s.listBodyEnabled : s.listBodyAvailable)}
         >
           {children}
           {ids.length === 0 ? <span className={s.empty}>{emptyText}</span> : null}

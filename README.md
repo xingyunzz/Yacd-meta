@@ -13,7 +13,6 @@ The site http://yacd.metacubex.one is served with HTTP not HTTPS is because many
 | hostname | Hostname of the clash backend API (usually the host part of `external-controller`) |
 | port     | Port of the clash backend API (usually the port part of `external-controller`)     |
 | secret   | Clash API secret (`secret` in your config.yaml)                                    |
-| title    | Custom title for the webpage (displayed in browser tab)                            |
 
 ## Development
 
