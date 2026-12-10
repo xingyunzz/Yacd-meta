@@ -1,7 +1,6 @@
 import * as React from 'react';
 
 import Modal from '~/components/shared/Modal';
-import { ThemeSwitcher } from '~/components/shared/ThemeSwitcher';
 import { DOES_NOT_SUPPORT_FETCH, errors } from '~/misc/errors';
 
 import s0 from './APIDiscovery.module.scss';
@@ -30,10 +29,6 @@ export default function APIDiscovery({ isOpen, onRequestClose, children }: Props
       onRequestClose={onRequestClose}
     >
       <div className={s0.container}>{children}</div>
-
-      <div className={s0.fixed}>
-        <ThemeSwitcher />
-      </div>
     </Modal>
   );
 }

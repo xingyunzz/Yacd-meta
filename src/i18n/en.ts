@@ -74,8 +74,6 @@ const messages: Readonly<Record<string, string>> = {
   title_seg_app_title: 'Page title',
   title_seg_text: 'Custom text',
   Closed: 'Closed',
-  switch_theme: 'Switch theme',
-  theme: 'theme',
   no_logs: 'No logs yet',
   latency_test_url: 'Latency Test URL',
   latency_test_timeout: 'Latency Test Timeout',

@@ -5,7 +5,6 @@ import { createRoot } from 'react-dom/client';
 
 import App from './App';
 import { registerAppBootstrap } from './app/bootstrap';
-import * as swRegistration from './swRegistration';
 
 const rootEl = document.getElementById('app');
 if (!rootEl) {
@@ -15,7 +14,5 @@ if (!rootEl) {
 const root = createRoot(rootEl);
 
 root.render(<App />);
-
-swRegistration.register();
 
 registerAppBootstrap(rootEl);

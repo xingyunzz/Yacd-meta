@@ -1,34 +1,14 @@
-// 尺寸与迁移前的 react-switch 保持一致：轨道 44x28，滑块 24
 .root {
   --switch-w: 44px;
   --switch-h: 28px;
   --switch-thumb: 24px;
 
   position: relative;
+  display: inline-flex;
   flex-shrink: 0;
   width: var(--switch-w);
   height: var(--switch-h);
-  padding: 0;
-  border: none;
-  border-radius: calc(var(--switch-h) / 2);
-  background-color: var(--color-toggle-bg);
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-  -webkit-tap-highlight-color: transparent;
-
-  &[data-state='checked'] {
-    background-color: var(--color-focus-blue);
-  }
-
-  &:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px var(--color-accent-soft-bg);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
+  vertical-align: middle;
 }
 
 .mini {
@@ -37,20 +17,64 @@
   --switch-thumb: 16px;
 }
 
-.thumb {
-  display: block;
-  width: var(--switch-thumb);
-  height: var(--switch-thumb);
-  border-radius: 50%;
-  background-color: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  transition: transform 0.2s ease;
-  transform: translateX(calc((var(--switch-h) - var(--switch-thumb)) / 2));
-  will-change: transform;
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 
-  &[data-state='checked'] {
-    transform: translateX(
-      calc(var(--switch-w) - var(--switch-thumb) - (var(--switch-h) - var(--switch-thumb)) / 2)
-    );
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.track {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: calc((var(--switch-h) - var(--switch-thumb)) / 2);
+  border-radius: calc(var(--switch-h) / 2);
+  background-color: var(--color-toggle-bg);
+  transition: background-color 0.2s ease;
+  pointer-events: none;
+
+  &::before {
+    content: '';
+    width: var(--switch-thumb);
+    height: var(--switch-thumb);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s ease;
+  }
+}
+
+.input:checked + .track {
+  background-color: var(--color-focus-blue);
+
+  &::before {
+    transform: translateX(calc(var(--switch-w) - var(--switch-h)));
+  }
+}
+
+.input:focus-visible + .track {
+  outline: 2px solid var(--color-focus-blue);
+  outline-offset: 2px;
+}
+
+.input:disabled + .track {
+  opacity: 0.5;
+}
+
+@media (forced-colors: active) {
+  .input {
+    opacity: 1;
+  }
+  .track {
+    visibility: hidden;
   }
 }

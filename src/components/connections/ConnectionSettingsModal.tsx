@@ -246,8 +246,6 @@ function SettingHead({
   checked: boolean;
   onChange: (value: boolean) => void;
 }) {
-  // The label names the switch and makes the text a click target for it too. The rule cannot
-  // see that SwitchThemed renders a <button>, which is a labelable element.
   return (
     <label className={s.settingHead}>
       <span className={s.settingText}>

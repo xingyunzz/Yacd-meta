@@ -1,7 +1,6 @@
 import { formatDistance } from 'date-fns';
 import * as React from 'react';
 
-import Collapsible from '~/components/shared/Collapsible';
 import { RotateIcon } from '~/components/shared/RotateIcon';
 import { t } from '~/i18n/en';
 import {
@@ -144,9 +143,7 @@ export const ProxyProvider = memo(function ProxyProvider({
         renderDots={() => <ProxyListSummaryView {...listProps} />}
       />
 
-      <Collapsible isOpen={effectiveIsOpen}>
-        <ProxyList {...listProps} />
-      </Collapsible>
+      {effectiveIsOpen && <ProxyList {...listProps} />}
     </ProxyCard>
   );
 });

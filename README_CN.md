@@ -11,7 +11,6 @@
 | hostname | Clash 后端 API 的主机名（通常是`external-controller`的 host 部分） |
 | port     | Clash 后端 API 的端口号（通常是`external-controller`的 port 部分） |
 | secret   | Clash API 密钥（`config.yaml`中的"secret"）                        |
-| theme    | UI 颜色方案（dark、light、auto）                                   |
 
 ## 开发部署
 

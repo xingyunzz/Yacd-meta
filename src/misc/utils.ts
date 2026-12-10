@@ -12,14 +12,25 @@ export function throttle<T extends any[]>(fn: (...args: T) => unknown, timeout: 
   };
 }
 
-export function debounce<T extends any[]>(fn: (...args: T) => unknown, timeout: number) {
-  let timeoutId: ReturnType<typeof setTimeout>;
-  return (...args: T) => {
-    if (timeoutId) clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => {
-      fn(...args);
-    }, timeout);
-  };
+export function debounce<T extends unknown[]>(fn: (...args: T) => void, timeout: number) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let pending: T | undefined;
+
+  function flush() {
+    if (!pending) return;
+    clearTimeout(timer);
+    timer = undefined;
+    const args = pending;
+    pending = undefined;
+    fn(...args);
+  }
+
+  function schedule(...args: T) {
+    clearTimeout(timer);
+    pending = args;
+    timer = setTimeout(flush, timeout);
+  }
+  return Object.assign(schedule, { flush });
 }
 
 export function trimTrailingSlash(s: string) {

@@ -40,7 +40,7 @@ function useToggle(initialState = false) {
 
 function SwitchExample() {
   const [checked, handleChange] = useToggle(false);
-  return <SwitchThemed checked={checked} onChange={handleChange} />;
+  return <SwitchThemed aria-label="Example switch" checked={checked} onChange={handleChange} />;
 }
 
 function StyleGuide() {

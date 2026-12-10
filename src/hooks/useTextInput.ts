@@ -1,6 +1,7 @@
 import { useAtom, type PrimitiveAtom } from 'jotai';
-import debounce from 'lodash-es/debounce';
 import * as React from 'react';
+
+import { debounce } from '~/misc/utils';
 
 const { useCallback, useEffect, useState, useMemo } = React;
 

@@ -29,7 +29,6 @@ export type StateApp = {
   preferBackendLatencyTestUrl: boolean;
   // client-side timeout (ms) for a proxy-provider health check; see PROVIDER_HEALTHCHECK_TIMEOUT
   providerHealthcheckTimeout: number;
-  theme: string;
 
   collapsibleIsOpen: Record<string, boolean>;
   proxySortBy: string;

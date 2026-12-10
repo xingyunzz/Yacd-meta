@@ -154,6 +154,8 @@ function Rule({ type, payload, proxy, id, size, extra, apiConfig, provider, tota
         >
           <SwitchThemed
             size="mini"
+            aria-label={t('rule_enable') + ' ' + id}
+            disabled={isPending}
             name={`rule-${id}`}
             checked={!disabled}
             onChange={(checked: boolean) => toggleRule(id, !checked)}

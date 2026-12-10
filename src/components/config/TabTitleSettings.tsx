@@ -95,13 +95,13 @@ export function TabTitleSettings({ config, onChange }: Props) {
 
   return (
     <div className={s.root}>
-      <div className={s.toggleRow}>
+      <label className={s.toggleRow}>
         <span className={s.label}>{t('tab_title')}</span>
         <Switch
           checked={config.enabled}
           onChange={(enabled: boolean) => onChange({ ...config, enabled })}
         />
-      </div>
+      </label>
 
       {config.enabled ? (
         <>

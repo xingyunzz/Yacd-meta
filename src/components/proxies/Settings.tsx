@@ -25,10 +25,10 @@ type Props = {
 
 function Row({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className={s.row}>
+    <label className={s.row}>
       <span className={s.rowLabel}>{label}</span>
-      <div className={s.rowControl}>{children}</div>
-    </div>
+      <span className={s.rowControl}>{children}</span>
+    </label>
   );
 }
 

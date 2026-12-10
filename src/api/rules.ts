@@ -1,5 +1,3 @@
-import invariant from 'invariant';
-
 import { getURLAndInit } from '~/misc/request-helper';
 import { ClashAPIConfig } from '~/types';
 
@@ -25,10 +23,9 @@ export type RuleAPIItem = {
 };
 
 function normalizeAPIResponse(json: { rules: Array<RuleAPIItem> }): Array<RuleItem> {
-  invariant(
-    json.rules && json.rules.length >= 0,
-    'there is no valid rules list in the rules API response',
-  );
+  if (!Array.isArray(json?.rules)) {
+    throw new Error('there is no valid rules list in the rules API response');
+  }
 
   // attach an id, preferring the backend-provided index over array position
   return json.rules.map((r: RuleAPIItem, i: number) => ({

@@ -9,19 +9,6 @@ import type { ClashAPIConfig } from '~/types';
 
 const store = getDefaultStore();
 
-const rootEl = document.documentElement;
-type ThemeType = 'dark' | 'light' | 'auto';
-
-function setTheme(theme: ThemeType = 'light') {
-  if (theme === 'auto') {
-    rootEl.setAttribute('data-theme', 'auto');
-  } else if (theme === 'dark') {
-    rootEl.setAttribute('data-theme', 'dark');
-  } else {
-    rootEl.setAttribute('data-theme', 'light');
-  }
-}
-
 const defaultClashAPIConfig = {
   baseURL: document.getElementById('app')?.getAttribute('data-base-url') ?? 'http://127.0.0.1:9090',
   secret: '',
@@ -37,7 +24,6 @@ const defaultState: StateApp = {
   latencyTestExpectedStatus: '',
   preferBackendLatencyTestUrl: true,
   providerHealthcheckTimeout: PROVIDER_HEALTHCHECK_TIMEOUT,
-  theme: 'auto',
 
   collapsibleIsOpen: {},
   // how proxies are sorted in a group or provider
@@ -165,6 +151,7 @@ function applyBackendQueryString(s: StateApp, query: Record<string, string>, isF
 
 function createInitialAppState(): StateApp {
   const persisted = loadState();
+  if (persisted && typeof persisted === 'object') delete persisted.theme;
   const s: StateApp = {
     ...defaultState,
     ...persisted,
@@ -177,14 +164,9 @@ function createInitialAppState(): StateApp {
     applyBackendQueryString(s, query, !persisted);
   }
 
-  if (query.theme === 'dark' || query.theme === 'light') {
-    s.theme = query.theme;
-  }
   if (query.title) {
     document.title = decodeURIComponent(query.title);
   }
-  // set initial theme
-  setTheme(s.theme as ThemeType);
   return s;
 }
 
@@ -198,7 +180,6 @@ export const clashAPIConfigAtom = atom((get) => {
   const app = get(appStateAtom);
   return app.clashAPIConfigs[app.selectedClashAPIConfigIndex];
 });
-export const themeAtom = atom((get) => get(appStateAtom).theme);
 export const collapsibleIsOpenAtom = atom((get) => get(appStateAtom).collapsibleIsOpen);
 export const logStreamingPausedAtom = atom((get) => get(appStateAtom).logStreamingPaused);
 export const tabTitleAtom = atom((get) => get(appStateAtom).tabTitle);
@@ -357,13 +338,6 @@ export function updateClashAPIConfig(prevConfig: ClashAPIConfig, nextConfig: Cla
   } catch {
     // ignore
   }
-}
-
-export function switchTheme(nextTheme = 'auto') {
-  const currentTheme = store.get(appStateAtom).theme;
-  if (currentTheme === nextTheme) return;
-  setTheme(nextTheme as ThemeType);
-  commitAppState((prev) => ({ ...prev, theme: nextTheme }));
 }
 
 export function updateAppConfig<K extends keyof StateApp>(name: K, value: StateApp[K]) {

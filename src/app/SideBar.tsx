@@ -6,7 +6,6 @@ import { LuBox } from 'react-icons/lu';
 import { Link, useLocation } from 'react-router-dom';
 
 import { BackendSwitcher } from '~/components/backend/BackendSwitcher';
-import { ThemeSwitcher } from '~/components/shared/ThemeSwitcher';
 import { useSlidingIndicator } from '~/hooks/useSlidingIndicator';
 import { useVersionNoSuspense } from '~/hooks/useVersion';
 import { t } from '~/i18n/en';
@@ -116,15 +115,12 @@ export default function SideBar() {
           status={backendStatus}
           onSelect={onSelectBackend}
         />
-        <div className={s.meta}>
-          <ThemeSwitcher />
-          {version?.version ? (
-            <span className={s.version} title={version.version}>
-              <LuBox />
-              <span className={s.versionText}>{version.version}</span>
-            </span>
-          ) : null}
-        </div>
+        {version?.version ? (
+          <span className={s.version} title={version.version}>
+            <LuBox />
+            <span className={s.versionText}>{version.version}</span>
+          </span>
+        ) : null}
       </div>
     </div>
   );

@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { LuPin, LuPinOff } from 'react-icons/lu';
 
-import Collapsible from '~/components/shared/Collapsible';
 import { useVersion } from '~/hooks/useVersion';
 import { t } from '~/i18n/en';
 import {
@@ -114,6 +113,7 @@ export const ProxyGroup = memo(function ProxyGroup({
 
   const onTestLatency = useTestProxyLatency(apiConfig, appConfig);
 
+  const List = appConfig.proxyGroupByProvider ? ProxyListGroupedByProvider : ProxyList;
   const listProps = {
     all,
     delay,
@@ -174,13 +174,7 @@ export const ProxyGroup = memo(function ProxyGroup({
         renderDots={() => <ProxyListSummaryView {...listProps} />}
       />
 
-      <Collapsible isOpen={effectiveIsOpen}>
-        {appConfig.proxyGroupByProvider ? (
-          <ProxyListGroupedByProvider {...listProps} />
-        ) : (
-          <ProxyList {...listProps} />
-        )}
-      </Collapsible>
+      {effectiveIsOpen && <List {...listProps} />}
     </ProxyCard>
   );
 });
