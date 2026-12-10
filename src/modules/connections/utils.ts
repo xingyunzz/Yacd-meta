@@ -1,6 +1,5 @@
-import { formatDistance } from 'date-fns';
-
 import { ConnectionItem } from '~/api/connections';
+import { formatDurationMinutes } from '~/misc/time';
 import { FormattedConn } from '~/store/connections';
 
 export type SourceMapItem = {
@@ -463,15 +462,14 @@ export function applySourceNames(
   });
 }
 
-// formatDistance's output only depends on the elapsed time rounded to whole
-// minutes, but computing it is relatively expensive and it runs per visible
-// row per second. Cache the English text by elapsed minutes.
+// Visible connection rows update every second and share the same minute labels.
 const elapsedTextCache = new Map<number, string>();
 export function formatElapsed(ms: number): string {
-  const minutes = Math.round(ms / 60000);
+  if (!Number.isFinite(ms)) return '—';
+  const minutes = Math.max(0, Math.round(ms / 60_000));
   let text = elapsedTextCache.get(minutes);
   if (text === undefined) {
-    text = formatDistance(minutes * 60000, 0);
+    text = formatDurationMinutes(minutes);
     elapsedTextCache.set(minutes, text);
   }
   return text;

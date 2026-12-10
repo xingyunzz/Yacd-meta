@@ -1,5 +1,4 @@
 import cx from 'clsx';
-import { formatDistanceToNow } from 'date-fns';
 import * as React from 'react';
 
 import type { RuleExtra } from '~/api/rules';
@@ -7,6 +6,7 @@ import { FileText, Globe, Hash, Link, Shield, Zap } from '~/components/shared/Fe
 import { Skeleton, SkeletonText } from '~/components/shared/Skeleton';
 import SwitchThemed from '~/components/shared/SwitchThemed';
 import { t } from '~/i18n/en';
+import { formatRelativeTime } from '~/misc/time';
 import { useToggleRuleDisabled } from '~/modules/rules/hooks';
 import {
   isLogicPayload,
@@ -134,11 +134,7 @@ function Rule({ type, payload, proxy, id, size, extra, apiConfig, provider, tota
         share: formatShare(funnel.hitRatio),
       }),
       funnel.hits > 0
-        ? t('rule_last_hit', {
-            time: formatDistanceToNow(new Date(extra.hitAt), {
-              addSuffix: true,
-            }),
-          })
+        ? t('rule_last_hit', { time: formatRelativeTime(extra.hitAt) })
         : t('rule_never_hit'),
     ];
     if (disabled) lines.push(t('rule_counts_frozen'));

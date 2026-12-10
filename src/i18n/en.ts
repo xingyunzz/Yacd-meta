@@ -43,7 +43,7 @@ const messages: Readonly<Record<string, string>> = {
   resume_automatic_selection_failed:
     'Failed to resume automatic selection for {{group}}: {{message}}',
   expire_at: 'Expires {{date}}',
-  updated_ago: 'Updated {{time}} ago',
+  updated_at: 'Updated {{time}}',
   sort_in_grp: 'Sorting in group',
   hide_unavail_proxies: 'Hide unavailable proxies',
   auto_close_conns: 'Automatically close old connections',

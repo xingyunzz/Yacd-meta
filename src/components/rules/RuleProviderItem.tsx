@@ -1,10 +1,10 @@
-import { formatDistance } from 'date-fns';
 import * as React from 'react';
 
 import type { RuleProvider } from '~/api/rule-provider';
 import { Activity, Database, FileText } from '~/components/shared/FeatherIcons';
 import { RotateIcon } from '~/components/shared/RotateIcon';
 import { t } from '~/i18n/en';
+import { formatRelativeTime } from '~/misc/time';
 import { useUpdateRuleProviderItem } from '~/modules/rules/hooks';
 import { ClashAPIConfig } from '~/types';
 
@@ -30,7 +30,7 @@ function RuleProviderItemInner({
   usedBy,
 }: Props) {
   const [refresh, isRefreshing] = useUpdateRuleProviderItem(name, apiConfig);
-  const timeAgo = formatDistance(new Date(updatedAt), new Date());
+  const updateTime = formatRelativeTime(updatedAt);
   const shown = usedBy.slice(0, MAX_USAGE_SHOWN);
   const rest = usedBy.length - shown.length;
 
@@ -72,7 +72,7 @@ function RuleProviderItemInner({
       <div className={s.stats}>
         <span className={s.count}>{t('rule_entry_count', { count: ruleCount })}</span>
         <span className={s.dot}>·</span>
-        <span>{t('updated_ago', { time: timeAgo })}</span>
+        <span>{t('updated_at', { time: updateTime })}</span>
       </div>
 
       <div className={s.usage} title={usedBy.join('\n')}>

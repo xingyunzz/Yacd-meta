@@ -1,8 +1,8 @@
-import { formatDistance } from 'date-fns';
 import * as React from 'react';
 
 import { RotateIcon } from '~/components/shared/RotateIcon';
 import { t } from '~/i18n/en';
+import { formatRelativeTime } from '~/misc/time';
 import {
   useFilterAwareCollapse,
   useFilteredAndSorted,
@@ -84,7 +84,7 @@ export const ProxyProvider = memo(function ProxyProvider({
     onTestLatency,
   };
 
-  const timeAgo = updatedAt ? formatDistance(new Date(updatedAt), new Date()) : null;
+  const updateTime = updatedAt ? formatRelativeTime(updatedAt) : null;
   const used = subscriptionInfo
     ? formatBytes(subscriptionInfo.Download + subscriptionInfo.Upload)
     : null;
@@ -133,7 +133,7 @@ export const ProxyProvider = memo(function ProxyProvider({
           </span>
         ) : null}
         {expire ? <span>{t('expire_at', { date: expire })}</span> : null}
-        {timeAgo ? <span>{t('updated_ago', { time: timeAgo })}</span> : null}
+        {updateTime ? <span>{t('updated_at', { time: updateTime })}</span> : null}
       </div>
 
       <ProxyCardStatusRow
