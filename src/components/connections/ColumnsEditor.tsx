@@ -1,48 +1,69 @@
-import * as React from 'react';
-
-import { DualListEditor } from '~/components/shared/DualListEditor';
 import { t } from '~/i18n/en';
-import { CONNECTION_COLUMN_MAP, CONNECTION_COLUMNS } from '~/modules/connections/utils';
+import { CONNECTION_COLUMNS, type ConnectionColumn } from '~/modules/connections/utils';
+
+import s from './ConnectionSettingsModal.module.scss';
 
 type Props = {
-  enabledIds: string[];
+  visibleColumns: ConnectionColumn[];
   setColumns: (ids: string[]) => void;
   addColumn: (id: string) => void;
   removeColumn: (id: string) => void;
-  onDraggingChange: (dragging: boolean) => void;
 };
 
-// The available list always follows CONNECTION_COLUMNS order.
-const availableColumnIds = (enabledIds: string[]) =>
-  CONNECTION_COLUMNS.filter((c) => !enabledIds.includes(c.id)).map((c) => c.id);
+export function ColumnsEditor({ visibleColumns, setColumns, addColumn, removeColumn }: Props) {
+  const visibleIds = visibleColumns.map((column) => column.id);
+  const hiddenColumns = CONNECTION_COLUMNS.filter((column) => !visibleIds.includes(column.id));
 
-/**
- * ColumnsEditor shows the enabled columns (sortable) next to the available ones. Dragging
- * within the enabled list reorders it; dragging between the lists enables or disables a column.
- */
-export function ColumnsEditor({
-  enabledIds,
-  setColumns,
-  addColumn,
-  removeColumn,
-  onDraggingChange,
-}: Props) {
-  const renderItem = React.useCallback((id: string) => t(CONNECTION_COLUMN_MAP[id].labelKey), []);
+  function moveColumn(index: number, offset: -1 | 1) {
+    const target = index + offset;
+    if (target < 0 || target >= visibleIds.length) return;
+    const next = [...visibleIds];
+    [next[index], next[target]] = [next[target], next[index]];
+    setColumns(next);
+  }
 
   return (
-    <DualListEditor
-      enabledIds={enabledIds}
-      getAvailableIds={availableColumnIds}
-      onChange={setColumns}
-      onAdd={addColumn}
-      onRemove={removeColumn}
-      renderItem={renderItem}
-      enabledTitle={t('columns_enabled')}
-      availableTitle={t('columns_available')}
-      enabledEmptyText={t('columns_drop_here')}
-      availableEmptyText={t('columns_all_enabled')}
-      addLabel={t('add_column')}
-      onDraggingChange={onDraggingChange}
-    />
+    <ul className={s.columnList}>
+      {[...visibleColumns, ...hiddenColumns].map(({ id, labelKey }, index) => {
+        const visible = index < visibleIds.length;
+        const label = t(labelKey);
+        return (
+          <li key={id}>
+            <label>
+              <input
+                type="checkbox"
+                checked={visible}
+                onChange={(event) =>
+                  event.currentTarget.checked ? addColumn(id) : removeColumn(id)
+                }
+              />
+              {label}
+            </label>
+            {visible && (
+              <>
+                <button
+                  type="button"
+                  className={s.ghostBtn}
+                  aria-label={t('move_column_up', { column: label })}
+                  disabled={index === 0}
+                  onClick={() => moveColumn(index, -1)}
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  className={s.ghostBtn}
+                  aria-label={t('move_column_down', { column: label })}
+                  disabled={index === visibleIds.length - 1}
+                  onClick={() => moveColumn(index, 1)}
+                >
+                  ↓
+                </button>
+              </>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

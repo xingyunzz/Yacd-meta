@@ -46,7 +46,7 @@ export const COLUMNS_STORAGE_KEY = 'connColumns';
 export const SETTINGS_STORAGE_KEY = 'connSettings';
 export const SORT_STORAGE_KEY = 'connSort';
 
-/** 全部可用列，同时也是「可用列」面板里的展示顺序 */
+/** 全部可用列。设置页中的隐藏列按此顺序排列。 */
 export const CONNECTION_COLUMNS: ConnectionColumn[] = [
   { id: 'ctrl', labelKey: 'c_ctrl', width: 34, kind: 'ctrl', sortable: false },
   { id: 'start', labelKey: 'c_time', width: 84, kind: 'text', numeric: true },

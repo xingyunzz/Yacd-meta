@@ -5,7 +5,7 @@ Pure frontend SPA dashboard for Clash / mihomo (Clash.Meta). Communicates direct
 ## Tech Stack
 
 - Framework and language: React 19, TypeScript 7 (Go rewrite; incompatible with ESLint / `typescript-eslint`), Vite 8. Navigation uses hash links and the browser’s `hashchange` event.
-- Styling and UI: Sass Modules + PostCSS, Radix UI, Feather icons, react-window, dnd-kit.
+- Styling and UI: Sass Modules + PostCSS, Radix UI, Feather icons, and react-window.
 - State management: TanStack Query 5 (server state) + Jotai 3 (client state).
 - Package manager and toolchain: Bun (enforced via `packageManager`), oxlint, oxfmt.
 

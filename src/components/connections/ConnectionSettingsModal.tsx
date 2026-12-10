@@ -43,10 +43,6 @@ export default function ConnectionSettingsModal({
   setSourceMap,
 }: Props) {
   const [pane, setPane] = React.useState<PaneId>('general');
-  // Escape cancels a column drag; it must not also close the dialog.
-  const [isDragging, setIsDragging] = React.useState(false);
-
-  const enabledIds = React.useMemo(() => visibleColumns.map((c) => c.id), [visibleColumns]);
 
   const setSource = (key: keyof SourceMapItem, index: number, value: string) => {
     setSourceMap((prev) => prev.map((item, i) => (i === index ? { ...item, [key]: value } : item)));
@@ -62,7 +58,6 @@ export default function ConnectionSettingsModal({
     <Modal
       isOpen={isOpen}
       onRequestClose={onRequestClose}
-      shouldCloseOnEsc={!isDragging}
       title={t('conn_settings')}
       className={s.modal}
       overlayClassName={s.overlay}
@@ -126,11 +121,10 @@ export default function ConnectionSettingsModal({
             }
           />
           <ColumnsEditor
-            enabledIds={enabledIds}
+            visibleColumns={visibleColumns}
             setColumns={setColumns}
             addColumn={addColumn}
             removeColumn={removeColumn}
-            onDraggingChange={setIsDragging}
           />
         </Tabs.Content>
 
