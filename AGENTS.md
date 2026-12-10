@@ -7,22 +7,21 @@ Pure frontend SPA dashboard for Clash / mihomo (Clash.Meta). Communicates direct
 - Framework and language: React 19, TypeScript 7 (Go rewrite; incompatible with ESLint / `typescript-eslint`), Vite 8. Navigation uses hash links and the browser’s `hashchange` event.
 - Styling and UI: Sass Modules, native HTML dialogs, local Feather SVGs, and react-window.
 - State management: TanStack Query 5 (server state) + Jotai 3 (client state).
-- Package manager and toolchain: Bun (enforced via `packageManager`), oxlint, oxfmt.
+- Use Node.js 24 with its bundled npm, oxlint, and oxfmt. The exact Node.js version is in `.nvmrc`.
 
 ## Build and Check Commands
 
 ```sh
-bun install       # Install dependencies
-bun start         # Start dev server at http://127.0.0.1:3000 (alias: bun dev)
-bun run build     # Production build; output goes to ./public
-bun serve         # Preview production build
-bun typecheck     # Type check (tsc --noEmit)
-bun lint          # Lint (oxlint src; bun lint:fix to autofix)
-bun format        # Format and sort imports (oxfmt src; bun format:check to verify)
+npm ci            # Install the versions in package-lock.json
+npm start         # Start dev server at http://127.0.0.1:3000
+npm run build     # Build production assets in ./public
+npm run serve     # Preview production build
+npm run typecheck # Type check (tsc --noEmit)
+npm run lint      # Lint with oxlint (npm run lint:fix to apply fixes)
+npm run format    # Format and sort imports (npm run format:check to verify)
 ```
 
-- Always run `bun run build` instead of `bun build` (Bun's built-in bundler), and `bun format` instead of `bun fmt`.
-- This repository has no test suite, no `*.test.*` files, and no test runner. Do not add a `test` script or run `bun test`.
+- This repository has no test suite, no `*.test.*` files, and no test runner. Do not add a `test` script or run `npm test`.
 
 ## Architecture and Dependency Rules
 
@@ -54,8 +53,8 @@ if (!res.ok) toast('error', await readErrorMessage(res));
 ## Boundaries and Tooling Quirks
 
 - **No ESLint**: TypeScript 7 removed the legacy JS compiler API, so `typescript-eslint` crashes on startup. `.oxlintrc.json` disables the `correctness` category and enables individual rules by name; add new rules individually rather than re-enabling categories (which pulls in React Compiler rules that misfire on this repo). Use the `oxlint-` prefix for inline suppressions.
-- **Import sorting belongs to oxfmt**: oxlint does not check import order. `.oxfmtrc.json` configures custom `sortImports` groups; run `bun format` to fix ordering, and do not switch to predefined groups (they reorder `.module.scss` and side-effect imports).
+- Run `npm run format` to sort imports with oxfmt. Keep the custom `sortImports` groups in `.oxfmtrc.json` to preserve the ordering of `.module.scss` and side-effect imports.
 - **Build output goes to `public/`**: `vite.config.mts` sets `build.outDir` to `public` for static hosting and gh-pages. Do not change it to `dist/`.
 - **URL query deep links**: On startup, `src/store/app.ts` parses `hostname`, `port`, and `secret` from URL query parameters. Keep this compatible when changing initialization or backend config code.
-- **Install script allowlist**: `package.json` restricts postinstall scripts via `trustedDependencies`. Keep non-allowlisted scripts such as `@parcel/watcher` blocked.
+- npm uses `allowScripts` in `package.json` and `strict-allow-scripts` in `.npmrc`. Only esbuild is allowed to run install scripts. npm skips the install scripts for `@parcel/watcher` and `fsevents`.
 - **Security**: Never write backend secrets, `.env` files, or credentials into repository files or git history.

@@ -3,10 +3,10 @@
     "tasks": [
         {
             "type": "shell",
-            "command": "bun run dev",
+            "command": "npm run dev",
             "problemMatcher": [],
-            "label": "bun: dev",
-            "detail": "bun run dev",
+            "label": "npm: dev",
+            "detail": "npm run dev",
             "group": {
                 "kind": "build",
                 "isDefault": true

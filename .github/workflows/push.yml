@@ -12,14 +12,10 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
       - name: Install package and build
         run: |
-          bun install --frozen-lockfile
-          bun run build
+          npm ci
+          npm run build
       - name: Deploy
         uses: crazy-max/ghaction-github-pages@v2
         with:

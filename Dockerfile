@@ -1,12 +1,11 @@
 FROM --platform=$BUILDPLATFORM node:24.24.0-alpine AS builder
 WORKDIR /app
 
-COPY bun.lock package.json ./
-RUN npm install --global "$(node -p 'require("./package.json").packageManager')" \
-  && bun install --frozen-lockfile
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci
 
 COPY . .
-RUN bun run build && rm -f public/*.map
+RUN npm run build && rm -f public/*.map
 
 FROM --platform=$TARGETPLATFORM nginx:alpine
 COPY docker/nginx-default.conf /etc/nginx/conf.d/default.conf

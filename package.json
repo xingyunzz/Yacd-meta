@@ -5,7 +5,7 @@
   "author": "MetaCubeX (https://github.com/MetaCubeX)",
   "license": "MIT",
   "private": true,
-  "packageManager": "bun@1.4.5",
+  "packageManager": "npm@11.21.3",
   "engines": {
     "node": ">=24.24.0 <25"
   },
@@ -42,7 +42,9 @@
     "typescript": "7.0.2",
     "vite": "8.4.2"
   },
-  "trustedDependencies": [
-    "esbuild"
-  ]
+  "allowScripts": {
+    "@parcel/watcher": false,
+    "esbuild": true,
+    "fsevents": false
+  }
 }

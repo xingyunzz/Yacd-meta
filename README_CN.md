@@ -14,16 +14,15 @@
 
 ## 开发部署
 
+使用 `.nvmrc` 指定的 Node.js 版本。使用 nvm 时，在项目目录运行 `nvm install` 即可安装并切换版本。
+
 ```sh
-# 安装依赖库
-# 你可以从 https://bun.sh 安装 bun
-bun install
+# 安装锁定的依赖
+npm ci
 
- # 启动开发服务器
- # 然后访问 http://127.0.0.1:3000
- bun start
+# 启动开发服务器，然后访问 http://127.0.0.1:3000
+npm start
 
- # 构建优化资源
- # 准备好部署的资源将在目录 `public` 中
- bun run build
+# 构建静态文件，输出目录为 public
+npm run build
 ```

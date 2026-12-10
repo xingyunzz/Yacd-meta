@@ -16,17 +16,17 @@ The site http://yacd.metacubex.one is served with HTTP not HTTPS is because many
 
 ## Development
 
+Use the Node.js version in `.nvmrc`. If you use nvm, run `nvm install` in this directory.
+
 ```sh
-# install dependencies
-# you may install bun from https://bun.sh
-bun install
+# install locked dependencies
+npm ci
 
 # start the dev server
 # then go to http://127.0.0.1:3000
-bun start
-
+npm start
 
 # build optimized assets
 # ready to deploy assets will be in the directory `public`
-bun run build
+npm run build
 ```
