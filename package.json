@@ -25,7 +25,6 @@
     "@tanstack/react-query": "^5.107.1",
     "clsx": "^2.1.1",
     "jotai": "^3.0.2",
-    "modern-normalize": "3.0.1",
     "react-window": "^2.5.3"
   },
   "devDependencies": {

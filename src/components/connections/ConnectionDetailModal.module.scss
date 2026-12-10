@@ -487,6 +487,10 @@
   user-select: text;
   scrollbar-width: thin;
   scrollbar-color: var(--color-card-border) transparent;
+
+  code {
+    font: inherit;
+  }
 }
 
 .jsonKey {

@@ -1,5 +1,4 @@
 @use 'fonts';
-@import 'modern-normalize/modern-normalize.css';
 
 .relative {
   position: relative;
@@ -55,9 +54,7 @@
 }
 
 body {
-  font-family: var(--font-sans);
   -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
-  -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
@@ -83,7 +80,20 @@ body {
   padding: 0;
 }
 
+button,
+input,
+select,
+optgroup {
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.15;
+}
+
 :root {
+  font-family: var(--font-sans);
+  line-height: 1.15;
+  -webkit-text-size-adjust: 100%;
   color-scheme: only light;
   --color-background: #eef2f6;
   --color-background2: rgba(238, 242, 246, 0.7);
