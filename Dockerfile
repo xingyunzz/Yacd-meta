@@ -1,13 +1,12 @@
-FROM --platform=$BUILDPLATFORM oven/bun:alpine AS builder
+FROM --platform=$BUILDPLATFORM node:24.24.0-alpine AS builder
 WORKDIR /app
 
 COPY bun.lock package.json ./
-RUN bun install --frozen-lockfile
+RUN npm install --global "$(node -p 'require("./package.json").packageManager')" \
+  && bun install --frozen-lockfile
 
 COPY . .
-RUN bun run build \
-  # remove source maps - people like small image
-  && rm public/*.map || true
+RUN bun run build && rm -f public/*.map
 
 FROM --platform=$TARGETPLATFORM nginx:alpine
 COPY docker/nginx-default.conf /etc/nginx/conf.d/default.conf
