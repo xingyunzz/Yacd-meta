@@ -8,7 +8,7 @@ type TouchData = {
   trace: TouchPoint[];
 };
 
-const tags = ['/', '/proxies', '/rules', '/connections', '/configs', '/logs'];
+const tags = ['/proxies', '/rules', '/connections', '/logs', '/configs'];
 const touchData: TouchData = { touching: false, trace: [] };
 
 export function registerAppBootstrap(rootEl: HTMLElement | null) {
@@ -58,16 +58,11 @@ function handleTouch(trace: TouchPoint[]) {
   const tag = window.location.hash.slice(1);
   const index = tags.indexOf(tag);
 
-  console.log(index, tag, tags.length);
-
-  if (index === 3) return;
+  if (index < 0 || tag === '/connections') return;
 
   if (end.x - start.x > 200 && index > 0) {
     window.location.hash = tags[index - 1];
   } else if (end.x - start.x < -200 && index < tags.length - 1) {
     window.location.hash = tags[index + 1];
-    if (index === -1) {
-      window.location.hash = tags[index + 2];
-    }
   }
 }

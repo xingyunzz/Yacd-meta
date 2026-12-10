@@ -4,25 +4,15 @@ import { Log, LogsAPIConfig } from '~/types';
 import { buildLogsWebSocketURL, getURLAndInit } from '../misc/request-helper';
 
 type AppendLogFn = (x: Log) => void;
-enum WebSocketReadyState {
-  Connecting = 0,
-  Open = 1,
-  Closing = 2,
-  Closed = 3,
-}
-
 const endpoint = '/logs';
-const textDecoder = new TextDecoder('utf-8');
 
 const getRandomStr = () => {
   return Math.floor((1 + Math.random()) * 0x10000).toString(16);
 };
 
 let even = false;
-let decoded = '';
 let ws: WebSocket | undefined;
 let controller: AbortController | undefined;
-let usingFetchFallback = false;
 let currentConnStr: string;
 
 type UnsubscribeFn = () => void;
@@ -63,33 +53,6 @@ function formatDate(d: Date) {
   return `${YY}-${MM}-${dd} ${HH}:${mm}:${ss}`;
 }
 
-function pump(reader: ReadableStreamDefaultReader): Promise<void> {
-  return reader.read().then(({ done, value }) => {
-    const str = textDecoder.decode(value, { stream: !done });
-    decoded += str;
-
-    const splits = decoded.split('\n');
-
-    const lastSplit = splits[splits.length - 1];
-
-    for (let i = 0; i < splits.length - 1; i++) {
-      appendData(splits[i]);
-    }
-
-    if (done) {
-      appendData(lastSplit);
-      decoded = '';
-
-      console.log('GET /logs streaming done');
-      usingFetchFallback = false;
-      return;
-    } else {
-      decoded = lastSplit;
-    }
-    return pump(reader);
-  });
-}
-
 /** loose hashing of the connection configuration */
 function makeConnStr(c: LogsAPIConfig) {
   const keys = Object.keys(c);
@@ -98,7 +61,9 @@ function makeConnStr(c: LogsAPIConfig) {
 }
 
 function isConnectionLive() {
-  return (ws && ws.readyState === WebSocketReadyState.Open) || usingFetchFallback;
+  return (
+    ws?.readyState === WebSocket.CONNECTING || ws?.readyState === WebSocket.OPEN || !!controller
+  );
 }
 
 function teardown() {
@@ -110,8 +75,6 @@ function teardown() {
     controller.abort();
     controller = undefined;
   }
-  usingFetchFallback = false;
-  decoded = '';
 }
 
 function subscribe(listener: AppendLogFn): UnsubscribeFn {
@@ -124,13 +87,15 @@ function subscribe(listener: AppendLogFn): UnsubscribeFn {
 
 function openConnection(apiConfig: LogsAPIConfig) {
   const url = buildLogsWebSocketURL(apiConfig, endpoint);
-  ws = new WebSocket(url);
-  ws.addEventListener('error', () => {
+  const socket = new WebSocket(url);
+  ws = socket;
+  socket.addEventListener('error', () => {
+    if (ws !== socket) return;
     ws = undefined;
     fetchLogsWithFetch(apiConfig);
   });
-  ws.addEventListener('message', function (event) {
-    appendData(event.data);
+  socket.addEventListener('message', function (event) {
+    if (ws === socket) appendData(event.data);
   });
 }
 
@@ -156,37 +121,37 @@ export function stop() {
   teardown();
 }
 
-/** explicitly force a fresh connection, e.g. after changing log level or hitting "resume" */
-export function reconnect(apiConfig: LogsAPIConfig) {
-  teardown();
-  currentConnStr = makeConnStr(apiConfig);
-  openConnection(apiConfig);
-}
-
-function fetchLogsWithFetch(apiConfig: LogsAPIConfig) {
-  if (usingFetchFallback) return;
-  usingFetchFallback = true;
-
-  controller = new AbortController();
-  const signal = controller.signal;
-
+async function fetchLogsWithFetch(apiConfig: LogsAPIConfig) {
+  if (controller) return;
+  const request = new AbortController();
+  controller = request;
   const { url, init } = getURLAndInit(apiConfig);
-  fetch(url + endpoint + '?level=' + apiConfig.logLevel, {
-    ...init,
-    signal,
-  }).then(
-    (response) => {
-      if (!response.body) {
-        usingFetchFallback = false;
+
+  try {
+    const response = await fetch(url + endpoint + '?level=' + apiConfig.logLevel, {
+      ...init,
+      signal: request.signal,
+    });
+    if (!response.ok || !response.body) return;
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let pending = '';
+    while (!request.signal.aborted) {
+      const { done, value } = await reader.read();
+      if (request.signal.aborted) return;
+      const lines = (pending + decoder.decode(value, { stream: !done })).split('\n');
+      pending = lines.pop() ?? '';
+      for (const line of lines) {
+        if (line) appendData(line);
+      }
+      if (done) {
+        if (pending) appendData(pending);
         return;
       }
-      pump(response.body.getReader());
-    },
-    (err) => {
-      usingFetchFallback = false;
-      if (signal.aborted) return;
-
-      console.log('GET /logs error:', err.message);
-    },
-  );
+    }
+  } catch (err) {
+    if (!request.signal.aborted) console.log('GET /logs error:', err);
+  } finally {
+    if (controller === request) controller = undefined;
+  }
 }

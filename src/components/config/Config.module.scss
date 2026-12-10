@@ -28,19 +28,6 @@
   min-width: 0;
 }
 
-// 同一项下并排的多个按钮（如内核更新的稳定版 / Alpha 版）
-.buttonGroup {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.wrapSwitch {
-  height: 40px;
-  display: flex;
-  align-items: center;
-}
-
 .label {
   padding: 10px 0 8px;
   font-size: 0.85rem;
@@ -60,69 +47,11 @@
   color: var(--color-text-highlight);
 }
 
-// 升级按钮上方的版本号行：版本号 + 源码链接图标
-.versionLine {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-}
-
-.mono {
-  font-family: var(--font-mono);
-}
-
-.sourceLink {
-  display: inline-flex;
-  color: var(--color-text-secondary);
-  &:hover {
-    color: var(--color-text-highlight);
-  }
-}
-
 // 输入框下方的提示，比如填写的字体本机找不到
 .fieldHint {
   margin: 6px 0 0;
   font-size: 0.8rem;
   color: var(--color-warn);
-}
-
-.updateHint {
-  display: inline-flex;
-  margin-bottom: 10px;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
-  color: var(--color-text-highlight);
-  text-decoration: none;
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
-// 与升级按钮上的更新红点同色同尺寸
-.updateDot {
-  display: block;
-  flex-shrink: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-danger);
-}
-
-// 与当前内核同通道的升级按钮右上角挂同一个红点，提示点它就能更新
-.withUpdateDot {
-  position: relative;
-  &::after {
-    content: '';
-    position: absolute;
-    top: -3px;
-    right: -3px;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--color-danger);
-  }
 }
 
 // 与代理组 / 连接表格 / 规则列表同一张卡：--color-card 而不是更灰一档的

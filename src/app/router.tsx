@@ -17,7 +17,6 @@ import styles from '../App.module.scss';
 import BackendPage from '../pages/BackendPage';
 import ConfigPage from '../pages/ConfigPage';
 import ConnectionsPage from '../pages/ConnectionsPage';
-import HomePage from '../pages/HomePage';
 import LogsPage from '../pages/LogsPage';
 import ProxiesPage from '../pages/ProxiesPage';
 import RulesPage from '../pages/RulesPage';
@@ -27,7 +26,7 @@ import APIDiscoveryContainer from './APIDiscoveryContainer';
 
 const routes = [
   { path: '/', element: <Navigate to="/proxies" replace /> },
-  { path: '/home', element: <HomePage /> },
+  { path: '/home', element: <Navigate to="/proxies" replace /> },
   { path: '/connections', element: <ConnectionsPage /> },
   { path: '/configs', element: <ConfigPage /> },
   { path: '/logs', element: <LogsPage /> },

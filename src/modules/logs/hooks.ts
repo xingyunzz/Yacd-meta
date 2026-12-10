@@ -1,7 +1,7 @@
 import { useAtom, useSetAtom } from 'jotai';
 import * as React from 'react';
 
-import { fetchLogs, reconnect as reconnectLogs, stop as stopLogs } from '~/api/logs';
+import { fetchLogs, stop as stopLogs } from '~/api/logs';
 import { updateAppConfig } from '~/store/app';
 import { appendLogAtom, logFilterText } from '~/store/logs';
 import { ClashAPIConfig, Log } from '~/types';
@@ -32,19 +32,22 @@ export function useLogsPage({
   logStreamingPaused: boolean;
 }) {
   const toggleIsRefreshPaused = useCallback(() => {
-    logStreamingPaused ? reconnectLogs({ ...apiConfig, logLevel }) : stopLogs();
     updateAppConfig('logStreamingPaused', !logStreamingPaused);
-  }, [apiConfig, logLevel, logStreamingPaused]);
+  }, [logStreamingPaused]);
 
   // useSetAtom 返回的 setter 引用稳定，可以直接当 effect 依赖
   const appendLog = useSetAtom(appendLogAtom);
 
   useEffect(() => {
+    if (logStreamingPaused) {
+      stopLogs();
+      return;
+    }
     const unsubscribe = fetchLogs({ ...apiConfig, logLevel }, appendLog);
     return () => {
       unsubscribe?.();
     };
-  }, [apiConfig, logLevel, appendLog]);
+  }, [apiConfig, logLevel, appendLog, logStreamingPaused]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isAtBottom, setIsAtBottom] = useState(true);

@@ -1,12 +1,11 @@
-import { useAtomValue, useSetAtom } from 'jotai';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ArrowDown } from '~/components/shared/FeatherIcons';
-import { useUpdateConfigsMutation } from '~/modules/config/hooks';
 import { useFilteredLogs, useLogsPage } from '~/modules/logs/hooks';
 import { LOG_TYPES } from '~/modules/logs/utils';
-import { clearLogsAtom, logsForDisplayAtom } from '~/store/logs';
+import { clearLogsAtom, logsForDisplayAtom, logStreamLevelAtom } from '~/store/logs';
 import { ClashAPIConfig, Log } from '~/types';
 
 import s from './Logs.module.scss';
@@ -31,8 +30,10 @@ type Props = {
   logStreamingPaused: boolean;
 };
 
-export default function Logs({ logLevel, apiConfig, logStreamingPaused }: Props) {
+export default function Logs({ logLevel: coreLevel, apiConfig, logStreamingPaused }: Props) {
   const { t } = useTranslation();
+  const [levelOverride, setLogLevel] = useAtom(logStreamLevelAtom);
+  const logLevel = levelOverride ?? coreLevel;
   const logs = useAtomValue(logsForDisplayAtom);
   const { toggleIsRefreshPaused, scrollRef, isAtBottom, scrollToBottom, onScroll } = useLogsPage({
     logLevel,
@@ -42,12 +43,6 @@ export default function Logs({ logLevel, apiConfig, logStreamingPaused }: Props)
   });
 
   const visibleLogs = useFilteredLogs(logs);
-  const { mutate: updateConfigs } = useUpdateConfigsMutation(apiConfig);
-
-  const setLogLevel = React.useCallback(
-    (level: string) => updateConfigs({ 'log-level': level }),
-    [updateConfigs],
-  );
   const onClear = useSetAtom(clearLogsAtom);
 
   return (

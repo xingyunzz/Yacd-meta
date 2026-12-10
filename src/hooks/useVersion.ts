@@ -7,10 +7,7 @@ export const versionQueryKey = (apiConfig: ClashAPIConfig) => ['/version', apiCo
 
 /**
  * versionQueryOptions 是 /version 查询的共用配置，所有读版本号的地方都该用它。
- *
- * 版本号只在内核升级时变化，而升级流程（modules/config/hooks.ts）会把新版本号
- * setQueryData 进缓存，所以永不过期。否则每个代理组挂载都会触发一次后台重取，
- * 切一次标签页就是一次多余的 /version 请求。
+ * 在当前页面会话中复用结果，避免每个代理组挂载时都重新请求。
  */
 export const versionQueryOptions = (apiConfig: ClashAPIConfig) =>
   queryOptions({

@@ -2,18 +2,7 @@ import type { ClashAPIConfig } from '~/types';
 
 export type ClashAPIConfigWithAddedAt = ClashAPIConfig & { addedAt?: number };
 
-export const TITLE_SEGMENT_KINDS = [
-  'upload',
-  'download',
-  'uploadTotal',
-  'downloadTotal',
-  'connections',
-  'memory',
-  'backend',
-  'version',
-  'appTitle',
-  'text',
-] as const;
+export const TITLE_SEGMENT_KINDS = ['backend', 'version', 'appTitle', 'text'] as const;
 
 export type TitleSegmentKind = (typeof TITLE_SEGMENT_KINDS)[number];
 
@@ -26,7 +15,6 @@ export type TabTitleConfig = {
   segments: TitleSegment[];
   /** Placed between consecutive segments. */
   separator: string;
-  refreshSeconds: number;
 };
 export type StateApp = {
   selectedClashAPIConfigIndex: number;
@@ -41,7 +29,6 @@ export type StateApp = {
   preferBackendLatencyTestUrl: boolean;
   // client-side timeout (ms) for a proxy-provider health check; see PROVIDER_HEALTHCHECK_TIMEOUT
   providerHealthcheckTimeout: number;
-  selectedChartStyleIndex: number;
   theme: string;
 
   collapsibleIsOpen: Record<string, boolean>;
@@ -54,32 +41,9 @@ export type StateApp = {
   tabTitle: TabTitleConfig;
 };
 
-export type ClashTunConfig = {
-  enable: boolean;
-  device?: string;
-  stack: string;
-  'dns-hijack': string[];
-  'auto-route': boolean;
-};
-
+// The log view reads the core's configured level when no local filter has been chosen.
 export type ClashGeneralConfig = {
-  port: number;
-  'socks-port': number;
-  'mixed-port': number;
-  'redir-port': number;
-  'tproxy-port': number;
-  'mitm-port'?: number;
-  'allow-lan': boolean;
-  'interface-name'?: string;
-  mode: string;
-  'mode-list'?: string[];
   'log-level': string;
-  sniffing?: boolean;
-  tun?: ClashTunConfig;
-};
-
-export type TunPartial<T> = {
-  [P in keyof T]?: NonNullable<T[P]> extends ClashTunConfig ? TunPartial<NonNullable<T[P]>> : T[P];
 };
 
 ///// store.proxies

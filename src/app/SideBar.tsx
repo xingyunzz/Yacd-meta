@@ -2,7 +2,7 @@ import cx from 'clsx';
 import { useAtomValue } from 'jotai';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { FcAreaChart, FcDocument, FcGlobe, FcLink, FcRuler, FcSettings } from 'react-icons/fc';
+import { FcDocument, FcGlobe, FcLink, FcRuler, FcSettings } from 'react-icons/fc';
 import { LuBox } from 'react-icons/lu';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -21,7 +21,6 @@ import { ClashAPIConfig } from '~/types';
 import s from './SideBar.module.scss';
 
 const icons = {
-  activity: FcAreaChart,
   globe: FcGlobe,
   command: FcRuler,
   file: FcDocument,
@@ -53,11 +52,6 @@ interface SideBarRowProps {
 }
 
 const pages: Array<Omit<SideBarRowProps, 'isActive'>> = [
-  {
-    to: '/home',
-    iconId: 'activity',
-    labelText: 'Overview',
-  },
   {
     to: '/proxies',
     iconId: 'globe',

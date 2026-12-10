@@ -1,3 +1,11 @@
+export const LOG_LEVEL_OPTIONS: Array<[string, string]> = [
+  ['debug', 'Debug'],
+  ['info', 'Info'],
+  ['warning', 'Warning'],
+  ['error', 'Error'],
+  ['silent', 'Silent'],
+];
+
 export const LOG_TYPES: Record<string, string> = {
   debug: 'debug',
   info: 'info',

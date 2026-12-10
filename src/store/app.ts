@@ -37,7 +37,6 @@ const defaultState: StateApp = {
   latencyTestExpectedStatus: '',
   preferBackendLatencyTestUrl: true,
   providerHealthcheckTimeout: PROVIDER_HEALTHCHECK_TIMEOUT,
-  selectedChartStyleIndex: 0,
   theme: 'auto',
 
   collapsibleIsOpen: {},
@@ -50,32 +49,40 @@ const defaultState: StateApp = {
   proxyGroupByProvider: false,
   tabTitle: {
     enabled: true,
-    segments: [
-      { id: 'upload', kind: 'upload' },
-      { id: 'download', kind: 'download' },
-      { id: 'text:default', kind: 'text', text: '·' },
-      { id: 'appTitle', kind: 'appTitle' },
-    ],
+    segments: [{ id: 'appTitle', kind: 'appTitle' }],
     separator: ' ',
-    refreshSeconds: 2,
   },
 };
 
-/** 持久化的值来自 localStorage，可能是旧版本写的或被手改过，形状不对就整个回落到默认值 */
-function isTabTitleConfig(x: unknown): x is TabTitleConfig {
-  if (typeof x !== 'object' || x === null) return false;
-  const c = x as Partial<TabTitleConfig>;
-  if (typeof c.enabled !== 'boolean' || typeof c.separator !== 'string') return false;
-  if (typeof c.refreshSeconds !== 'number' || !(c.refreshSeconds > 0)) return false;
-  if (!Array.isArray(c.segments)) return false;
-  const ids = new Set<string>();
-  for (const seg of c.segments) {
-    if (typeof seg?.id !== 'string' || ids.has(seg.id)) return false;
-    if (!(TITLE_SEGMENT_KINDS as readonly string[]).includes(seg.kind)) return false;
-    if (seg.kind === 'text' ? typeof seg.text !== 'string' : seg.id !== seg.kind) return false;
-    ids.add(seg.id);
+function readTabTitleConfig(value: unknown): TabTitleConfig {
+  if (!value || typeof value !== 'object') return defaultState.tabTitle;
+  const config = value as Partial<TabTitleConfig>;
+  if (
+    typeof config.enabled !== 'boolean' ||
+    typeof config.separator !== 'string' ||
+    !Array.isArray(config.segments)
+  ) {
+    return defaultState.tabTitle;
   }
-  return true;
+
+  // 旧版标题包含流量统计。保留能显示的项目、顺序和用户输入的文本。
+  const segments: TabTitleConfig['segments'] = [];
+  const ids = new Set<string>();
+  for (const seg of config.segments) {
+    if (!seg || typeof seg.id !== 'string' || ids.has(seg.id)) continue;
+    if (!TITLE_SEGMENT_KINDS.includes(seg.kind)) continue;
+    if (
+      seg.kind === 'text'
+        ? !seg.id.startsWith('text:') || typeof seg.text !== 'string'
+        : seg.id !== seg.kind
+    )
+      continue;
+    // 旧默认布局在速率和页名之间放了一个点。去掉速率后别留下开头的分隔符。
+    if (!segments.length && seg.id === 'text:default' && seg.text === '·') continue;
+    ids.add(seg.id);
+    segments.push(seg);
+  }
+  return { enabled: config.enabled, separator: config.separator, segments };
 }
 
 function parseConfigQueryString() {
@@ -163,7 +170,7 @@ function createInitialAppState(): StateApp {
     ...persisted,
     clashAPIConfigs: [...(persisted?.clashAPIConfigs ?? defaultState.clashAPIConfigs)],
   };
-  if (!isTabTitleConfig(s.tabTitle)) s.tabTitle = defaultState.tabTitle;
+  s.tabTitle = readTabTitleConfig(s.tabTitle);
   const query = parseConfigQueryString();
 
   if (backendQueryKeys.some((key) => query[key])) {
@@ -192,7 +199,6 @@ export const clashAPIConfigAtom = atom((get) => {
   return app.clashAPIConfigs[app.selectedClashAPIConfigIndex];
 });
 export const themeAtom = atom((get) => get(appStateAtom).theme);
-export const selectedChartStyleIndexAtom = atom((get) => get(appStateAtom).selectedChartStyleIndex);
 export const collapsibleIsOpenAtom = atom((get) => get(appStateAtom).collapsibleIsOpen);
 export const logStreamingPausedAtom = atom((get) => get(appStateAtom).logStreamingPaused);
 export const tabTitleAtom = atom((get) => get(appStateAtom).tabTitle);
@@ -358,13 +364,6 @@ export function switchTheme(nextTheme = 'auto') {
   if (currentTheme === nextTheme) return;
   setTheme(nextTheme as ThemeType);
   commitAppState((prev) => ({ ...prev, theme: nextTheme }));
-}
-
-export function selectChartStyleIndex(selectedChartStyleIndex: number | string) {
-  commitAppState((prev) => ({
-    ...prev,
-    selectedChartStyleIndex: Number(selectedChartStyleIndex),
-  }));
 }
 
 export function updateAppConfig<K extends keyof StateApp>(name: K, value: StateApp[K]) {

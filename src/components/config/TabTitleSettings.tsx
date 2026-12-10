@@ -8,7 +8,6 @@ import { useCurrentTabTitle } from '~/modules/title/hooks';
 import {
   NEW_TEXT_SEGMENT,
   newTextSegmentId,
-  REFRESH_SECONDS_OPTIONS,
   segmentKindOf,
   segmentLabelKey,
   SEPARATOR_OPTIONS,
@@ -94,7 +93,6 @@ export function TabTitleSettings({ config, onChange }: Props) {
     value,
     label.startsWith('title_') ? t(label) : label,
   ]);
-  const refreshOptions = REFRESH_SECONDS_OPTIONS.map((n) => [String(n), t('title_seconds', { n })]);
 
   return (
     <div className={s.root}>
@@ -130,24 +128,14 @@ export function TabTitleSettings({ config, onChange }: Props) {
             addLabel={t('tab_title_add')}
           />
 
-          <div className={s.options}>
-            <label className={s.option}>
-              <span>{t('tab_title_separator')}</span>
-              <Select
-                options={separatorOptions}
-                selected={config.separator}
-                onChange={(e) => onChange({ ...config, separator: e.target.value })}
-              />
-            </label>
-            <label className={s.option}>
-              <span>{t('tab_title_refresh')}</span>
-              <Select
-                options={refreshOptions}
-                selected={String(config.refreshSeconds)}
-                onChange={(e) => onChange({ ...config, refreshSeconds: Number(e.target.value) })}
-              />
-            </label>
-          </div>
+          <label className={s.option}>
+            <span>{t('tab_title_separator')}</span>
+            <Select
+              options={separatorOptions}
+              selected={config.separator}
+              onChange={(e) => onChange({ ...config, separator: e.target.value })}
+            />
+          </label>
         </>
       ) : null}
     </div>

@@ -13,7 +13,7 @@ import {
 } from '~/components/shared/PageHeader';
 import Select from '~/components/shared/Select';
 import { TextFilter } from '~/components/shared/TextFilter';
-import { LOG_LEVEL_OPTIONS } from '~/modules/config/utils';
+import { LOG_LEVEL_OPTIONS } from '~/modules/logs/utils';
 import { logFilterText } from '~/store/logs';
 
 import s from './LogsHeader.module.scss';
