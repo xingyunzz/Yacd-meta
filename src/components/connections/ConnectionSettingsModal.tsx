@@ -1,12 +1,14 @@
-import * as Tabs from '@radix-ui/react-tabs';
 import * as React from 'react';
 
-import { Columns, Sliders, Tag, Trash2, X } from '~/components/shared/FeatherIcons';
+import { Trash2, X } from '~/components/shared/FeatherIcons';
 import Modal from '~/components/shared/Modal';
 import Switch from '~/components/shared/SwitchThemed';
-import { useSlidingIndicator } from '~/hooks/useSlidingIndicator';
 import { t } from '~/i18n/en';
-import { ConnectionColumn, ConnectionSettings, SourceMapItem } from '~/modules/connections/utils';
+import type {
+  ConnectionColumn,
+  ConnectionSettings,
+  SourceMapItem,
+} from '~/modules/connections/utils';
 
 import { ColumnsEditor } from './ColumnsEditor';
 import s from './ConnectionSettingsModal.module.scss';
@@ -25,10 +27,6 @@ type Props = {
   setSourceMap: (updater: React.SetStateAction<SourceMapItem[]>) => void;
 };
 
-type PaneId = 'general' | 'columns' | 'tags';
-
-type NavItem = { id: PaneId; label: string; icon: React.ReactNode };
-
 export default function ConnectionSettingsModal({
   isOpen,
   onRequestClose,
@@ -42,17 +40,9 @@ export default function ConnectionSettingsModal({
   sourceMap,
   setSourceMap,
 }: Props) {
-  const [pane, setPane] = React.useState<PaneId>('general');
-
   const setSource = (key: keyof SourceMapItem, index: number, value: string) => {
     setSourceMap((prev) => prev.map((item, i) => (i === index ? { ...item, [key]: value } : item)));
   };
-
-  const navItems: NavItem[] = [
-    { id: 'general', label: t('conn_settings_general'), icon: <Sliders size={15} /> },
-    { id: 'columns', label: t('custom_columns'), icon: <Columns size={15} /> },
-    { id: 'tags', label: t('client_tag'), icon: <Tag size={15} /> },
-  ];
 
   return (
     <Modal
@@ -74,16 +64,8 @@ export default function ConnectionSettingsModal({
         </button>
       </div>
 
-      <Tabs.Root
-        className={s.layout}
-        value={pane}
-        onValueChange={(value) => setPane(value as PaneId)}
-        orientation="vertical"
-      >
-        <PaneNav label={t('conn_settings')} items={navItems} />
-
-        <Tabs.Content value="general" className={s.pane}>
-          <PaneHead title={t('conn_settings_general')} />
+      <div className={s.sections}>
+        <SettingsSection title={t('conn_settings_general')}>
           <div className={s.settings}>
             <div className={s.setting}>
               <SettingHead
@@ -109,39 +91,37 @@ export default function ConnectionSettingsModal({
               />
             </div>
           </div>
-        </Tabs.Content>
+        </SettingsSection>
 
-        <Tabs.Content value="columns" className={s.pane}>
-          <PaneHead
-            title={t('custom_columns')}
-            action={
-              <button type="button" className={s.ghostBtn} onClick={resetColumns}>
-                {t('reset_default_columns')}
-              </button>
-            }
-          />
+        <SettingsSection
+          title={t('custom_columns')}
+          action={
+            <button type="button" className={s.ghostBtn} onClick={resetColumns}>
+              {t('reset_default_columns')}
+            </button>
+          }
+        >
           <ColumnsEditor
             visibleColumns={visibleColumns}
             setColumns={setColumns}
             addColumn={addColumn}
             removeColumn={removeColumn}
           />
-        </Tabs.Content>
+        </SettingsSection>
 
-        <Tabs.Content value="tags" className={s.pane}>
-          <PaneHead
-            title={t('client_tag')}
-            desc={t('sourceip_tip')}
-            action={
-              <button
-                type="button"
-                className={s.ghostBtn}
-                onClick={() => setSourceMap((prev) => [...prev, { reg: '', name: '' }])}
-              >
-                {t('add_tag')}
-              </button>
-            }
-          />
+        <SettingsSection
+          title={t('client_tag')}
+          description={t('sourceip_tip')}
+          action={
+            <button
+              type="button"
+              className={s.ghostBtn}
+              onClick={() => setSourceMap((prev) => [...prev, { reg: '', name: '' }])}
+            >
+              {t('add_tag')}
+            </button>
+          }
+        >
           {sourceMap.length === 0 ? (
             <div className={s.empty}>{t('client_tag_empty')}</div>
           ) : (
@@ -180,8 +160,8 @@ export default function ConnectionSettingsModal({
               ))}
             </div>
           )}
-        </Tabs.Content>
-      </Tabs.Root>
+        </SettingsSection>
+      </div>
 
       <div className={s.footer}>
         <button type="button" className={s.primaryBtn} onClick={onRequestClose}>
@@ -192,40 +172,31 @@ export default function ConnectionSettingsModal({
   );
 }
 
-// A component of its own so its hook mounts with the dialog content: the dialog renders its
-// content a render after it opens, which the modal's own hooks would not see.
-function PaneNav({ label, items }: { label: string; items: NavItem[] }) {
-  const { containerRef, indicatorRef } = useSlidingIndicator('[data-state="active"]');
-  return (
-    <Tabs.List className={s.nav} aria-label={label} ref={containerRef}>
-      <div className={s.navIndicator} ref={indicatorRef} aria-hidden="true" />
-      {items.map((item) => (
-        <Tabs.Trigger key={item.id} value={item.id} className={s.navItem}>
-          <span className={s.navIcon}>{item.icon}</span>
-          <span className={s.navLabel}>{item.label}</span>
-        </Tabs.Trigger>
-      ))}
-    </Tabs.List>
-  );
-}
-
-function PaneHead({
+function SettingsSection({
   title,
-  desc,
+  description,
   action,
+  children,
 }: {
   title: string;
-  desc?: string;
+  description?: string;
   action?: React.ReactNode;
+  children: React.ReactNode;
 }) {
+  const headingId = React.useId();
   return (
-    <div className={s.paneHead}>
-      <div className={s.paneHeadText}>
-        <h3 className={s.paneTitle}>{title}</h3>
-        {desc ? <p className={s.paneDesc}>{desc}</p> : null}
+    <section className={s.section} aria-labelledby={headingId}>
+      <div className={s.sectionHead}>
+        <div>
+          <h3 id={headingId} className={s.sectionTitle}>
+            {title}
+          </h3>
+          {description ? <p className={s.sectionDesc}>{description}</p> : null}
+        </div>
+        {action}
       </div>
-      {action ? <div className={s.paneAction}>{action}</div> : null}
-    </div>
+      {children}
+    </section>
   );
 }
 
