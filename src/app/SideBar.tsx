@@ -1,11 +1,9 @@
 import cx from 'clsx';
 import { useAtomValue } from 'jotai';
 import * as React from 'react';
-import { FcDocument, FcGlobe, FcLink, FcRuler, FcSettings } from 'react-icons/fc';
-import { LuBox } from 'react-icons/lu';
-import { Link, useLocation } from 'react-router-dom';
 
 import { BackendSwitcher } from '~/components/backend/BackendSwitcher';
+import { Box, FileText, Globe, Link, List, Settings } from '~/components/shared/FeatherIcons';
 import { useSlidingIndicator } from '~/hooks/useSlidingIndicator';
 import { useVersionNoSuspense } from '~/hooks/useVersion';
 import { t } from '~/i18n/en';
@@ -19,70 +17,40 @@ import { ClashAPIConfig } from '~/types';
 
 import s from './SideBar.module.scss';
 
-const icons = {
-  globe: FcGlobe,
-  command: FcRuler,
-  file: FcDocument,
-  settings: FcSettings,
-  link: FcLink,
-};
+const pages = [
+  { path: '/proxies', Icon: Globe, label: 'Proxies' },
+  { path: '/rules', Icon: List, label: 'Rules' },
+  { path: '/connections', Icon: Link, label: 'Conns' },
+  { path: '/logs', Icon: FileText, label: 'Logs' },
+  { path: '/configs', Icon: Settings, label: 'Config' },
+] as const;
 
 const SideBarRow = React.memo(function SideBarRow({
+  page,
   isActive,
-  to,
-  iconId,
-  labelText,
-}: SideBarRowProps) {
-  const Comp = icons[iconId];
-  const className = cx(s.row, isActive ? s.rowActive : null);
+}: {
+  page: (typeof pages)[number];
+  isActive: boolean;
+}) {
+  const { path, Icon, label } = page;
+  const labelText = t(label);
   return (
-    <Link to={to} className={className} aria-current={isActive ? 'page' : undefined}>
-      <Comp />
-      <div className={s.label}>{labelText}</div>
-    </Link>
+    <a
+      href={'#' + path}
+      className={cx(s.row, isActive && s.rowActive)}
+      aria-current={isActive ? 'page' : undefined}
+      aria-label={labelText}
+    >
+      <Icon aria-hidden />
+      <span className={s.label}>{labelText}</span>
+    </a>
   );
 });
 
-interface SideBarRowProps {
-  isActive: boolean;
-  to: string;
-  iconId: keyof typeof icons;
-  labelText: string;
-}
-
-const pages: Array<Omit<SideBarRowProps, 'isActive'>> = [
-  {
-    to: '/proxies',
-    iconId: 'globe',
-    labelText: 'Proxies',
-  },
-  {
-    to: '/rules',
-    iconId: 'command',
-    labelText: 'Rules',
-  },
-  {
-    to: '/connections',
-    iconId: 'link',
-    labelText: 'Conns',
-  },
-  {
-    to: '/logs',
-    iconId: 'file',
-    labelText: 'Logs',
-  },
-  {
-    to: '/configs',
-    iconId: 'settings',
-    labelText: 'Config',
-  },
-];
-
-export default function SideBar() {
+export default function SideBar({ pathname }: { pathname: string }) {
   const apiConfig = useAtomValue(clashAPIConfigAtom);
   const apiConfigs = useAtomValue(clashAPIConfigsAtom);
   const selectedClashAPIConfigIndex = useAtomValue(selectedClashAPIConfigIndexAtom);
-  const location = useLocation();
   const { containerRef, indicatorRef } = useSlidingIndicator('[aria-current="page"]');
 
   // 不能 suspend：后端连不上时侧边栏是唯一能切到别的后端的地方
@@ -98,14 +66,8 @@ export default function SideBar() {
       <div className={version?.core === 'sing-box' ? s.logo_singbox : s.logo_meta} />
       <div className={s.rows} ref={containerRef}>
         <div className={s.indicator} ref={indicatorRef} aria-hidden="true" />
-        {pages.map(({ to, iconId, labelText }) => (
-          <SideBarRow
-            key={to}
-            to={to}
-            isActive={location.pathname === to}
-            iconId={iconId}
-            labelText={t(labelText)}
-          />
+        {pages.map((page) => (
+          <SideBarRow key={page.path} page={page} isActive={pathname === page.path} />
         ))}
       </div>
       <div className={s.footer}>
@@ -117,7 +79,7 @@ export default function SideBar() {
         />
         {version?.version ? (
           <span className={s.version} title={version.version}>
-            <LuBox />
+            <Box aria-hidden />
             <span className={s.versionText}>{version.version}</span>
           </span>
         ) : null}

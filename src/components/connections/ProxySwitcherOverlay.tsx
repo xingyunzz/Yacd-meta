@@ -1,8 +1,15 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { LuPin, LuPinOff } from 'react-icons/lu';
 
-import { ChevronRight, Filter, Search, X, Zap } from '~/components/shared/FeatherIcons';
+import {
+  ChevronRight,
+  Filter,
+  Lock,
+  Search,
+  Unlock,
+  X,
+  Zap,
+} from '~/components/shared/FeatherIcons';
 import { useMediaQuery } from '~/hooks/useMediaQuery';
 import { useVersionNoSuspense } from '~/hooks/useVersion';
 import { t } from '~/i18n/en';
@@ -155,7 +162,9 @@ const SwitcherNodeList = memo(function SwitcherNodeList({
               {name}
             </span>
             {isNow && group.fixed === name ? (
-              <LuPin className={s.nodeFixedIcon} title={t('group_fixed')} aria-hidden />
+              <span className={s.nodeFixedIcon} title={t('group_fixed')}>
+                <Lock size="1em" role="img" aria-label={t('group_fixed')} />
+              </span>
             ) : null}
           </div>
           {proxy ? (
@@ -536,7 +545,7 @@ export default function ProxySwitcherOverlay({
                 {canResumeAutomaticSelection ? (
                   <button
                     type="button"
-                    className={cx(s.iconAction, s.fixedPin)}
+                    className={cx(s.iconAction, s.releaseFixed)}
                     title={t('group_fixed_resume_tip', { name: group.fixed })}
                     aria-label={t('group_fixed_resume_tip', { name: group.fixed })}
                     aria-disabled={isResumeBlocked}
@@ -545,8 +554,8 @@ export default function ProxySwitcherOverlay({
                       if (!isResumeBlocked) resumeAutomaticSelection(selectedGroup);
                     }}
                   >
-                    <LuPin className={s.pinIcon} aria-hidden />
-                    <LuPinOff className={s.pinOffIcon} aria-hidden />
+                    <Lock size="1em" className={s.lockIcon} aria-hidden />
+                    <Unlock size="1em" className={s.unlockIcon} aria-hidden />
                   </button>
                 ) : group.fixed ? (
                   <span className={s.fixedBadge} title={t('group_fixed_tip')}>

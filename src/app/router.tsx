@@ -1,13 +1,4 @@
-import { Suspense } from 'react';
-import {
-  HashRouter,
-  Navigate,
-  Route,
-  RouteObject,
-  Routes,
-  useLocation,
-  useRoutes,
-} from 'react-router-dom';
+import { Suspense, useEffect, useSyncExternalStore } from 'react';
 
 import SideBar from '~/app/SideBar';
 import { Head } from '~/components/shared/Head';
@@ -24,44 +15,62 @@ import StyleGuidePage from '../pages/StyleGuidePage';
 
 import APIDiscoveryContainer from './APIDiscoveryContainer';
 
-const routes = [
-  { path: '/', element: <Navigate to="/proxies" replace /> },
-  { path: '/home', element: <Navigate to="/proxies" replace /> },
-  { path: '/connections', element: <ConnectionsPage /> },
-  { path: '/configs', element: <ConfigPage /> },
-  { path: '/logs', element: <LogsPage /> },
-  { path: '/proxies', element: <ProxiesPage /> },
-  { path: '/rules', element: <RulesPage /> },
-  import.meta.env.DEV ? { path: '/style', element: <StyleGuidePage /> } : false,
-].filter(Boolean) as RouteObject[];
+const pages = new Map([
+  ['/proxies', <ProxiesPage />],
+  ['/rules', <RulesPage />],
+  ['/connections', <ConnectionsPage />],
+  ['/logs', <LogsPage />],
+  ['/configs', <ConfigPage />],
+]);
 
-function DashboardRouter() {
-  const page = useRoutes(routes);
-  const { pathname } = useLocation();
+if (import.meta.env.DEV) pages.set('/style', <StyleGuidePage />);
+
+function subscribeToHashChange(notify: () => void) {
+  window.addEventListener('hashchange', notify);
+  return () => window.removeEventListener('hashchange', notify);
+}
+
+function readHashPath() {
+  const raw = window.location.hash.slice(1).split(/[?#]/, 1)[0].replace(/\/+$/, '');
+  const path = raw.startsWith('/') ? raw : '/' + raw;
+  try {
+    return decodeURI(path).toLowerCase();
+  } catch {
+    // A malformed bookmark still leaves the navigation available.
+    return path;
+  }
+}
+
+function Dashboard({ pathname }: { pathname: string }) {
   return (
     <>
       <APIDiscoveryContainer />
-      <SideBar />
-      {/* 页面数据在等后端时只挂起内容区，侧边栏要留着能点，才能切到别的后端。
-          key 跟着路径走：换页时重新挂载，淡入动画重播，滚动位置也回到顶部 */}
+      <SideBar pathname={pathname} />
+      {/* Keep navigation available while the selected page waits for its backend. */}
       <div key={pathname} className={styles.content}>
-        <Suspense fallback={<Loading />}>{page}</Suspense>
+        <Suspense fallback={<Loading />}>{pages.get(pathname)}</Suspense>
       </div>
     </>
   );
 }
 
 export function AppRouter() {
+  const path = useSyncExternalStore(subscribeToHashChange, readHashPath);
+  const redirectToProxies = path === '/' || path === '/home';
+
+  useEffect(() => {
+    if (redirectToProxies) window.location.replace('#/proxies');
+  }, [redirectToProxies]);
+
   return (
     <div className={styles.app}>
       <Head />
       <Suspense fallback={<Loading />}>
-        <HashRouter>
-          <Routes>
-            <Route path="/backend" element={<BackendPage />} />
-            <Route path="*" element={<DashboardRouter />} />
-          </Routes>
-        </HashRouter>
+        {path === '/backend' ? (
+          <BackendPage standalone />
+        ) : (
+          <Dashboard pathname={redirectToProxies ? '/proxies' : path} />
+        )}
       </Suspense>
     </div>
   );

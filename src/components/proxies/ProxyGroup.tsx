@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { LuPin, LuPinOff } from 'react-icons/lu';
 
+import { Lock, Unlock } from '~/components/shared/FeatherIcons';
 import { useVersion } from '~/hooks/useVersion';
 import { t } from '~/i18n/en';
 import {
@@ -143,7 +143,7 @@ export const ProxyGroup = memo(function ProxyGroup({
             // button is not guaranteed to stay off the header across browsers.
             <button
               type="button"
-              className={s0.fixedPin}
+              className={s0.releaseFixed}
               title={t('group_fixed_resume_tip', { name: fixed })}
               aria-label={t('group_fixed_resume_tip', { name: fixed })}
               aria-disabled={isResumeBlocked}
@@ -154,8 +154,8 @@ export const ProxyGroup = memo(function ProxyGroup({
               }}
               onKeyDown={(event) => event.stopPropagation()}
             >
-              <LuPin className={s0.pinIcon} aria-hidden />
-              <LuPinOff className={s0.pinOffIcon} aria-hidden />
+              <Lock size="1em" className={s0.lockIcon} aria-hidden />
+              <Unlock size="1em" className={s0.unlockIcon} aria-hidden />
             </button>
           ) : fixed ? (
             <span className={s0.fixedBadge} title={t('group_fixed_tip')}>

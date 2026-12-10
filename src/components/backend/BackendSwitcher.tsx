@@ -1,8 +1,7 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { LuCheck, LuChevronsUpDown, LuSettings2 } from 'react-icons/lu';
-import { Link } from 'react-router-dom';
 
+import { Check, ChevronDown, ChevronUp, Sliders } from '~/components/shared/FeatherIcons';
 import { Popover } from '~/components/shared/Popover';
 import { t } from '~/i18n/en';
 import { useBackendReachability } from '~/modules/backend/hooks';
@@ -31,6 +30,7 @@ export function BackendSwitcher({ apiConfigs, selectedIndex, status, onSelect }:
   const toggle = useCallback(() => setIsOpen((v) => !v), []);
   const results = useBackendReachability(apiConfigs, isOpen);
   const current = apiConfigs[selectedIndex];
+  const Chevron = isOpen ? ChevronDown : ChevronUp;
 
   return (
     <Popover
@@ -52,7 +52,7 @@ export function BackendSwitcher({ apiConfigs, selectedIndex, status, onSelect }:
         >
           <span className={cx(s.dot, statusClass[status])} />
           <span className={s.host}>{current ? displayHost(current.baseURL) : ''}</span>
-          <LuChevronsUpDown className={s.chevron} />
+          <Chevron className={s.chevron} aria-hidden />
         </button>
       }
     >
@@ -80,17 +80,17 @@ export function BackendSwitcher({ apiConfigs, selectedIndex, status, onSelect }:
                       {statusText(result)}
                     </span>
                   </span>
-                  {isSelected ? <LuCheck className={s.check} /> : null}
+                  {isSelected ? <Check className={s.check} aria-hidden /> : null}
                 </button>
               </li>
             );
           })}
         </ul>
         <div className={s.footer}>
-          <Link to="/backend" className={s.item} onClick={close}>
-            <LuSettings2 className={s.manageIcon} />
+          <a href="#/backend" className={s.item} onClick={close}>
+            <Sliders className={s.manageIcon} aria-hidden />
             {t('manage_backends')}
-          </Link>
+          </a>
         </div>
       </div>
     </Popover>
