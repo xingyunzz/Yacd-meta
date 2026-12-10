@@ -45,6 +45,7 @@ import {
 const { useCallback, useEffect, useMemo, useRef, useState } = React;
 
 const PROXIES_QUERY_KEY = '/proxies';
+const HIDDEN_GLOBAL_MEMBERS = new Set(['DIRECT', 'REJECT']);
 
 type SwitchTo = { groupName: string; itemName: string };
 
@@ -65,12 +66,20 @@ async function fetchProxiesData(apiConfig: ClashAPIConfig): Promise<ProxiesData>
   const { providers: proxyProviders, proxies: providerProxies } = formatProxyProviders(
     providersData.providers,
   );
-  const proxies = { ...providerProxies, ...proxiesData.proxies };
+  const proxies: ProxiesMapping = { ...providerProxies, ...proxiesData.proxies };
   // /proxies 的同名条目会盖掉 provider 那份，把 providerName 补回去
   for (const name of Object.keys(providerProxies)) {
     if (proxies[name]) {
       proxies[name] = { ...proxies[name], providerName: providerProxies[name].providerName };
     }
+  }
+
+  const globalGroup = proxies.GLOBAL;
+  if (Array.isArray(globalGroup?.all)) {
+    proxies.GLOBAL = {
+      ...globalGroup,
+      all: globalGroup.all.filter((name) => !HIDDEN_GLOBAL_MEMBERS.has(name)),
+    };
   }
 
   const [groupNames, proxyNames] = retrieveGroupNamesFrom(proxies);
@@ -239,7 +248,10 @@ export function useSwitchProxy(apiConfig: ClashAPIConfig, autoCloseOldConns: boo
   });
 
   return useCallback(
-    (groupName: string, itemName: string) => mutate({ groupName, itemName }),
+    (groupName: string, itemName: string) => {
+      if (groupName === 'GLOBAL' && HIDDEN_GLOBAL_MEMBERS.has(itemName)) return;
+      mutate({ groupName, itemName });
+    },
     [mutate],
   );
 }

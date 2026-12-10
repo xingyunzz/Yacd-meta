@@ -63,7 +63,6 @@ export default function SideBar({ pathname }: { pathname: string }) {
   );
   return (
     <div className={s.root}>
-      <div className={version?.core === 'sing-box' ? s.logo_singbox : s.logo_meta} />
       <div className={s.rows} ref={containerRef}>
         <div className={s.indicator} ref={indicatorRef} aria-hidden="true" />
         {pages.map((page) => (
