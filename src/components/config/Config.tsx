@@ -6,7 +6,6 @@ import { openAPIConfigModal } from '~/store/modals';
 import type { TabTitleConfig } from '~/store/types';
 
 import s from './Config.module.scss';
-import { FontSettings } from './FontSettings';
 import { TabTitleSettings } from './TabTitleSettings';
 
 export default function Config({
@@ -24,7 +23,6 @@ export default function Config({
           {t('dashboard')}
         </div>
         <div className={s.section}>
-          <FontSettings />
           <div>
             <div className={s.label}>{t('current_backend')}</div>
             <p>{baseURL}</p>

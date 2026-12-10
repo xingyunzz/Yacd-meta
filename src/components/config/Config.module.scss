@@ -47,13 +47,6 @@
   color: var(--color-text-highlight);
 }
 
-// 输入框下方的提示，比如填写的字体本机找不到
-.fieldHint {
-  margin: 6px 0 0;
-  font-size: 0.8rem;
-  color: var(--color-warn);
-}
-
 // 与代理组 / 连接表格 / 规则列表同一张卡：--color-card 而不是更灰一档的
 // --bg-log-info-card，否则设置页的卡片在浅色下比别处暗一档
 .card {
