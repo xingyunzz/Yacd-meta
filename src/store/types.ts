@@ -25,7 +25,6 @@ export type StateApp = {
   proxyGroupByProvider: boolean;
 };
 
-// The log view reads the core's configured level when no local filter has been chosen.
 export type ClashGeneralConfig = {
   'log-level': string;
 };

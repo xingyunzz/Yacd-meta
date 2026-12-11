@@ -12,31 +12,37 @@ import {
 import Select from '~/components/shared/Select';
 import { TextFilter } from '~/components/shared/TextFilter';
 import { t } from '~/i18n/en';
+import { useSetLogLevel } from '~/modules/config/hooks';
 import { LOG_LEVEL_OPTIONS } from '~/modules/logs/utils';
 import { logFilterText } from '~/store/logs';
+import type { ClashAPIConfig } from '~/types';
 
 import s from './LogsHeader.module.scss';
 
 type Props = {
+  apiConfig: ClashAPIConfig;
   logLevel: string;
-  setLogLevel: (level: string) => void;
   isPaused: boolean;
   toggleIsPaused: () => void;
   onClear: () => void;
 };
 
-export function LogsHeader({ logLevel, setLogLevel, isPaused, toggleIsPaused, onClear }: Props) {
+export function LogsHeader({ apiConfig, logLevel, isPaused, toggleIsPaused, onClear }: Props) {
+  const { mutate: setLogLevel, isPending } = useSetLogLevel(apiConfig);
   return (
     <PageHeader>
       <HeaderTitle>{t('Logs')}</HeaderTitle>
 
-      <Select
-        options={LOG_LEVEL_OPTIONS}
-        selected={logLevel ? logLevel.toLowerCase() : 'info'}
-        className={`${headerSelectClass} ${s.levelSelect}`}
-        aria-label={t('log_level')}
-        onChange={(e) => setLogLevel(e.target.value)}
-      />
+      {logLevel !== 'uninit' && (
+        <Select
+          options={LOG_LEVEL_OPTIONS}
+          selected={logLevel.toLowerCase()}
+          className={`${headerSelectClass} ${s.levelSelect}`}
+          aria-label={t('log_level')}
+          disabled={isPending}
+          onChange={(e) => setLogLevel(e.currentTarget.value)}
+        />
+      )}
 
       <HeaderSearch className={`${headerSearchInlineClass} ${s.search}`}>
         <TextFilter textAtom={logFilterText} placeholder={t('search_logs_placeholder')} />

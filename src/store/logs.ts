@@ -6,7 +6,6 @@ const LogSize = 300;
 
 /** 日志搜索词。过滤在组件里做，见 modules/logs/hooks 的 useFilteredLogs */
 export const logFilterText = atom('');
-export const logStreamLevelAtom = atom<string | undefined>(undefined);
 
 /**
  * 环形缓冲区。数组本身就地改、每次只换外层对象，免得每条日志复制一份 300 长的数组；
