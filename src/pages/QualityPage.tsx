@@ -1,8 +1,14 @@
 import cx from 'clsx';
 import { useRef, useState } from 'react';
 
-import type { Point, Series } from '~/api/quality';
-import { Activity, ChevronRight, RotateCw } from '~/components/shared/FeatherIcons';
+import type { Point, RouteSwitch, Series } from '~/api/quality';
+import {
+  Activity,
+  AlertCircle,
+  ChevronDown,
+  ChevronRight,
+  RotateCw,
+} from '~/components/shared/FeatherIcons';
 import { t } from '~/i18n/en';
 import { useQuality, useQualityHistory } from '~/modules/quality/hooks';
 
@@ -53,20 +59,128 @@ function Strip({ item }: { item: Series }) {
   );
 }
 
+const switchClock = new Intl.DateTimeFormat(undefined, {
+  month: 'short',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+});
+const emergency = (event: RouteSwitch) => event.reason === 'sites' || event.reason === 'reject';
+function explanation(event: RouteSwitch) {
+  const { source, target, verify, reason } = event;
+  const why = t('q_switch_' + reason, { source, target });
+  return verify == null
+    ? why
+    : why + ' ' + t(emergency(event) ? 'q_first_passed' : 'q_verified', { target, ms: verify });
+}
+
+function SwitchLog({
+  events,
+  choose,
+}: {
+  events: RouteSwitch[] | null | undefined;
+  choose: (id: string) => void;
+}) {
+  const last = events?.at(-1);
+  if (!last || !events)
+    return (
+      <div className={s.noEvents}>{t(events ? 'q_no_switches' : 'q_unavailable_switches')}</div>
+    );
+  const Icon = emergency(last) ? AlertCircle : Activity;
+  return (
+    <details className={cx(s.card, s.logbook)}>
+      <summary>
+        <span className={cx(s.symbol, emergency(last) && s.urgent)}>
+          <Icon aria-hidden size={19} />
+        </span>
+        <span className={s.overview}>
+          <span className={s.eventLine}>
+            <b>{t('q_last_switch')}</b>
+            <strong>
+              {last.source} → {last.target}
+            </strong>
+            <time title={stamp(last.at)}>{switchClock.format(last.at * 1000)}</time>
+          </span>
+          <span className={s.explain}>{explanation(last)}</span>
+        </span>
+        <span className={s.openLog}>
+          {t('q_all_switches', { count: events.length })}
+          <ChevronDown size={16} aria-hidden />
+        </span>
+      </summary>
+      <ol aria-label={t('q_log_title')}>
+        {events
+          .slice()
+          .reverse()
+          .map((e, i) => (
+            <li key={e.at + '-' + i}>
+              <time title={stamp(e.at)}>{switchClock.format(e.at * 1000)}</time>
+              <span className={s.fromTo}>
+                <button
+                  type="button"
+                  title={t('q_view', { name: e.source })}
+                  onClick={() => choose(e.source)}
+                >
+                  {e.source}
+                </button>
+                <span>→</span>
+                <button
+                  type="button"
+                  title={t('q_view', { name: e.target })}
+                  onClick={() => choose(e.target)}
+                >
+                  {e.target}
+                </button>
+              </span>
+              <span>{explanation(e)}</span>
+            </li>
+          ))}
+      </ol>
+    </details>
+  );
+}
+
 function Exit({
   item,
+  lastSwitch,
   active,
   blocked,
   selected,
   onClick,
 }: {
   item: Series;
+  lastSwitch?: RouteSwitch;
   active: boolean;
   blocked: boolean;
   selected: boolean;
   onClick: () => void;
 }) {
   const p = latest(item);
+  const recent = item.samples.slice(-2);
+  const pair = recent.length === 2 && recent[0].at === recent[1].at;
+  const passed = recent.filter((v) => kind(v.value) === 'ok').length;
+  const switched =
+    lastSwitch &&
+    emergency(lastSwitch) &&
+    lastSwitch.source === item.id &&
+    lastSwitch.at > (p?.at ?? 0);
+  const missed = pair && passed === 0;
+  const warning = blocked || switched || stale(item) || (pair && passed < 2);
+  const status = blocked
+    ? 'blocked'
+    : switched
+      ? 'switched_away'
+      : stale(item)
+        ? 'outdated'
+        : missed
+          ? recent.every((r) => r.value === -1)
+            ? 'timed_out_twice'
+            : 'no_pass'
+          : pair && passed === 1
+            ? 'mixed_round'
+            : (p?.health ?? 'empty');
   return (
     <button
       type="button"
@@ -79,22 +193,14 @@ function Exit({
         <strong>{item.origin}</strong>
         <span>{t('q_' + item.origin)}</span>
         {active && <span className={s.tag}>{t('backend_in_use')}</span>}
-        <span
-          className={cx(s.health, blocked || stale(item) ? s.warming : p?.health && s[p.health])}
-        >
-          {blocked
-            ? t('q_blocked')
-            : stale(item)
-              ? t('q_outdated')
-              : p?.health
-                ? t('q_' + p.health)
-                : t('q_empty')}
+        <span className={cx(s.health, warning ? s.warming : p?.health && s[p.health])}>
+          {t('q_' + status)}
         </span>
       </span>
       <span className={s.metrics}>
         {metrics.map((m) => (
           <span key={m}>
-            {t('q_' + m)}
+            {t(m === 'median' ? 'q_exit_median' : 'q_' + m)}
             <b>{format(p, m)}</b>
           </span>
         ))}
@@ -104,11 +210,31 @@ function Exit({
         <Strip item={item} />
         {p && <time title={stamp(p.at)}>{time(p.at)}</time>}
       </span>
+      {pair && (
+        <span className={s.lastRound}>
+          <span>{t('q_latest_round')}</span>
+          {recent.map(({ value }, idx) => (
+            <b key={idx} className={s[kind(value)]}>
+              {sampleText(value)}
+            </b>
+          ))}
+        </span>
+      )}
     </button>
   );
 }
 
-function Trend({ history, metric, isNode }: { history: Point[]; metric: Metric; isNode: boolean }) {
+function Trend({
+  history,
+  metric,
+  isNode,
+  events,
+}: {
+  history: Point[];
+  metric: Metric;
+  isNode: boolean;
+  events: RouteSwitch[];
+}) {
   const [index, setIndex] = useState<number | null>(null);
   const last = history.length - 1;
   const position = index === null ? last : Math.min(last, index);
@@ -224,6 +350,22 @@ function Trend({ history, metric, isNode }: { history: Point[]; metric: Metric; 
                 />
               ),
           )}
+          {events.map((event, i) => (
+            <span
+              key={event.at + '-' + i}
+              className={s.routeMarker}
+              style={{ left: x(event.at) + '%' }}
+              title={
+                stamp(event.at) +
+                ' · ' +
+                event.source +
+                ' → ' +
+                event.target +
+                ' · ' +
+                explanation(event)
+              }
+            />
+          ))}
           <span className={s.marker} style={{ left: x(p.at) + '%' }} />
           <span className={s.axis}>
             {[0, 1, 2, 3, 4].map((tick) => (
@@ -236,12 +378,29 @@ function Trend({ history, metric, isNode }: { history: Point[]; metric: Metric; 
   );
 }
 
-function History({ item, updated }: { item: Series; updated: number }) {
+function History({
+  item,
+  updated,
+  events,
+}: {
+  item: Series;
+  updated: number;
+  events: RouteSwitch[];
+}) {
   const query = useQualityHistory(item.id, updated);
   const [metric, setMetric] = useState<Metric>('failure');
   const isNode = !!item.pop;
   const history = query.data?.history ?? [];
   const point = latest(item);
+  const markers =
+    isNode || history.length < 2
+      ? []
+      : events.filter(
+          (e) =>
+            (e.source === item.origin || e.target === item.origin) &&
+            e.at >= history[0].at &&
+            e.at <= history[history.length - 1].at,
+        );
   const [inspected, setInspected] = useState<number | null>(null);
   const samples = item.samples.slice().reverse();
   return (
@@ -254,6 +413,11 @@ function History({ item, updated }: { item: Series; updated: number }) {
         </span>
       </div>
       <div className={s.subject}>{title(item)}</div>
+      {!isNode && point?.health && (
+        <div className={s.context}>
+          {t('q_score')} · {t('q_' + point.health)} · {t('q_samples', { n: point.count })}
+        </div>
+      )}
       <div className={s.switches}>
         {metrics.map((m) => (
           <button type="button" key={m} aria-pressed={metric === m} onClick={() => setMetric(m)}>
@@ -271,7 +435,12 @@ function History({ item, updated }: { item: Series; updated: number }) {
       ) : query.isPending ? (
         <p className={s.empty}>{t('q_loading')}</p>
       ) : (
-        <Trend history={history} isNode={isNode} metric={metric} />
+        <>
+          <Trend history={history} isNode={isNode} metric={metric} events={markers} />
+          {markers.length > 0 && history.some((row) => row[metric] != null) && (
+            <div className={s.chartKey}>{t('q_chart_switches', { name: item.origin })}</div>
+          )}
+        </>
       )}
       {item.samples.length > 0 && (
         <>
@@ -362,7 +531,9 @@ export default function QualityPage() {
     setChosen(id);
     if (
       detail.current &&
-      (window.innerWidth < 1240 || detail.current.getBoundingClientRect().top < 0)
+      (window.innerWidth < 1240 ||
+        detail.current.getBoundingClientRect().top < 0 ||
+        detail.current.getBoundingClientRect().top > window.innerHeight * 0.65)
     ) {
       detail.current.scrollIntoView({ block: 'start' });
     }
@@ -410,11 +581,13 @@ export default function QualityPage() {
       )}
       {data && (
         <div className={s.body}>
+          <SwitchLog events={data.switches} choose={choose} />
           <div className={s.exits}>
             {data.groups.map((g) => (
               <Exit
                 key={g.id}
                 item={g}
+                lastSwitch={data.switches?.at(-1)}
                 active={g.id === current?.id}
                 blocked={!!proxies?.[groupName(g.id)]?.now?.endsWith('-CF-Unavailable')}
                 selected={selected?.id === g.id}
@@ -459,6 +632,11 @@ export default function QualityPage() {
                       <span>
                         <b>{item.origin}</b> {item.pop}
                         {active && <span className={s.tag}>{t('backend_in_use')}</span>}
+                        {p && (
+                          <time title={stamp(p.at)} className={s.nodeTime}>
+                            {time(p.at)}
+                          </time>
+                        )}
                         {stale(item) && <span className={s.warming}>{t('q_outdated')}</span>}
                       </span>
                       <small>{item.member || t('q_standby') + ' · ' + item.id.slice(-6)}</small>
@@ -498,6 +676,7 @@ export default function QualityPage() {
                   key={selected.id + '-' + (latest(selected)?.at ?? 0)}
                   item={selected}
                   updated={data.updated}
+                  events={data.switches ?? []}
                 />
               )}
             </section>

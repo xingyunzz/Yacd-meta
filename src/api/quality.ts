@@ -19,7 +19,19 @@ export type Series = {
   history: Point[];
   samples: { at: number; value: number }[];
 };
-type Snapshot = { updated: number; groups: Series[]; nodes: Series[] };
+export type RouteSwitch = {
+  at: number;
+  source: Series['origin'];
+  target: Series['origin'];
+  reason: 'sites' | 'reject' | 'failure' | 'timeout' | 'latency' | 'spread' | 'health' | 'outage';
+  verify: number | null;
+};
+type Snapshot = {
+  updated: number;
+  groups: Series[];
+  nodes: Series[];
+  switches?: RouteSwitch[] | null;
+};
 
 async function get<T>(config: ClashAPIConfig, path: string, signal: AbortSignal): Promise<T> {
   const { url, init } = getURLAndInit(config);
