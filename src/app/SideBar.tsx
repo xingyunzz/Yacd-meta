@@ -3,7 +3,15 @@ import { useAtomValue } from 'jotai';
 import * as React from 'react';
 
 import { BackendSwitcher } from '~/components/backend/BackendSwitcher';
-import { Box, FileText, Globe, Link, List, Settings } from '~/components/shared/FeatherIcons';
+import {
+  Activity,
+  Box,
+  FileText,
+  Globe,
+  Link,
+  List,
+  Settings,
+} from '~/components/shared/FeatherIcons';
 import { useSlidingIndicator } from '~/hooks/useSlidingIndicator';
 import { useVersionNoSuspense } from '~/hooks/useVersion';
 import { t } from '~/i18n/en';
@@ -15,15 +23,19 @@ import {
 } from '~/store/app';
 import { ClashAPIConfig } from '~/types';
 
+import { hasQuality } from './bootstrap';
 import s from './SideBar.module.scss';
 
-const pages = [
-  { path: '/proxies', Icon: Globe, label: 'Proxies' },
-  { path: '/rules', Icon: List, label: 'Rules' },
-  { path: '/connections', Icon: Link, label: 'Conns' },
-  { path: '/logs', Icon: FileText, label: 'Logs' },
-  { path: '/configs', Icon: Settings, label: 'Config' },
-] as const;
+const pages = (
+  [
+    { path: '/proxies', Icon: Globe, label: 'Proxies' },
+    { path: '/quality', Icon: Activity, label: 'Quality' },
+    { path: '/rules', Icon: List, label: 'Rules' },
+    { path: '/connections', Icon: Link, label: 'Conns' },
+    { path: '/logs', Icon: FileText, label: 'Logs' },
+    { path: '/configs', Icon: Settings, label: 'Config' },
+  ] as const
+).filter((page) => page.path !== '/quality' || hasQuality);
 
 const SideBarRow = React.memo(function SideBarRow({
   page,

@@ -8,7 +8,10 @@ type TouchData = {
   trace: TouchPoint[];
 };
 
-const tags = ['/proxies', '/rules', '/connections', '/logs', '/configs'];
+export const hasQuality = document.getElementById('app')?.dataset.quality === '1';
+const tags = ['/proxies', '/quality', '/rules', '/connections', '/logs', '/configs'].filter(
+  (path) => path !== '/quality' || hasQuality,
+);
 const touchData: TouchData = { touching: false, trace: [] };
 
 export function registerAppBootstrap(rootEl: HTMLElement | null) {

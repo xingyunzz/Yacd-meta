@@ -9,19 +9,22 @@ import ConfigPage from '../pages/ConfigPage';
 import ConnectionsPage from '../pages/ConnectionsPage';
 import LogsPage from '../pages/LogsPage';
 import ProxiesPage from '../pages/ProxiesPage';
+import QualityPage from '../pages/QualityPage';
 import RulesPage from '../pages/RulesPage';
 import StyleGuidePage from '../pages/StyleGuidePage';
 
 import APIDiscoveryContainer from './APIDiscoveryContainer';
+import { hasQuality } from './bootstrap';
 
 const pages = new Map([
-  ['/proxies', <ProxiesPage />],
-  ['/rules', <RulesPage />],
-  ['/connections', <ConnectionsPage />],
-  ['/logs', <LogsPage />],
-  ['/configs', <ConfigPage />],
+  ['/proxies', <ProxiesPage key="proxies" />],
+  ['/rules', <RulesPage key="rules" />],
+  ['/connections', <ConnectionsPage key="connections" />],
+  ['/logs', <LogsPage key="logs" />],
+  ['/configs', <ConfigPage key="configs" />],
 ]);
 
+if (hasQuality) pages.set('/quality', <QualityPage />);
 if (import.meta.env.DEV) pages.set('/style', <StyleGuidePage />);
 
 function subscribeToHashChange(notify: () => void) {
