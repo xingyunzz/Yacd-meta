@@ -48,7 +48,7 @@ type ProxyBaseProps = {
   name: string;
   now?: boolean;
   proxy: ProxyItem;
-  latency?: { number?: number; failed?: boolean; testing?: boolean };
+  latency?: { number?: number; failed?: boolean; testing?: boolean; waiting?: boolean };
   httpsLatencyTest: boolean;
   isSelectable?: boolean;
   onClick?: (proxyName: string) => unknown;
@@ -61,14 +61,12 @@ type ProxyProps = ProxyBaseProps & {
 export const ProxySmall = memo(function ProxySmall({
   now,
   name,
-  proxy,
   latency,
   httpsLatencyTest,
   isSelectable,
   onClick,
 }: ProxyBaseProps) {
-  const delay = latency?.failed ? undefined : proxy.history[proxy.history.length - 1]?.delay;
-  const latencyNumber = latency?.number ?? delay;
+  const latencyNumber = latency?.number;
   const color = useMemo(
     () => getLabelColor({ number: latencyNumber }, httpsLatencyTest),
     [latencyNumber, httpsLatencyTest],
@@ -153,13 +151,7 @@ export const Proxy = memo(function Proxy({
   onClick,
   onTestLatency,
 }: ProxyProps) {
-  const delay = latency?.failed ? undefined : proxy.history[proxy.history.length - 1]?.delay;
-  const latencyNumber =
-    typeof latency?.number === 'number'
-      ? latency.number
-      : typeof delay === 'number'
-        ? delay
-        : undefined;
+  const latencyNumber = latency?.number;
   const hasLatencyNumber = typeof latencyNumber === 'number' && latencyNumber > 0;
   const color = useMemo(
     () => getLabelColor({ number: hasLatencyNumber ? latencyNumber : undefined }, httpsLatencyTest),
@@ -219,6 +211,8 @@ export const Proxy = memo(function Proxy({
         <ProxyLatency
           number={hasLatencyNumber ? latencyNumber : undefined}
           color={color}
+          waiting={latency?.waiting}
+          failed={latency?.failed}
           isTesting={isTestingLatency}
           onClick={runLatencyTest}
         />

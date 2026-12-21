@@ -73,19 +73,6 @@ export async function requestDelayForProxy(
   return await fetch(fullURL, init);
 }
 
-export async function requestDelayForProxyGroup(
-  apiConfig: ClashAPIConfig,
-  name: string,
-  latencyTestUrl = DEFAULT_LATENCY_TEST_URL,
-  timeout = 5000,
-  expected?: string,
-) {
-  const { url, init } = getURLAndInit(apiConfig);
-  const qs = buildDelayQuery(latencyTestUrl, timeout, expected);
-  const fullUrl = `${url}/group/${encodeURIComponent(name)}/delay?${qs}`;
-  return await fetch(fullUrl, init);
-}
-
 // Same failure contract as fetchProxies; 404 comes from cores without provider support.
 export async function fetchProviderProxies(config: ClashAPIConfig) {
   try {

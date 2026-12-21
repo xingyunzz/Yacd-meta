@@ -24,10 +24,7 @@ const FLUSH_INTERVAL_MS = 100;
 const pending = new Map<string, DelayMapping[string]>();
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 
-export function setDelayPatch(
-  name: string,
-  patch: { number?: number; failed?: boolean; testing?: boolean },
-) {
+export function setDelayPatch(name: string, patch: DelayMapping[string]) {
   // updatedAt 记的是测速时刻而不是刷新时刻，晚 100ms 写进去会盖掉这期间回来的后端数据
   pending.set(name, { ...pending.get(name), ...patch, updatedAt: Date.now() });
   if (flushTimer !== null) return;

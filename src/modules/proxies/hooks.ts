@@ -29,6 +29,7 @@ import {
   formatProxyProviders,
   GroupKind,
   groupKindOf,
+  latencyTargets,
   GroupNows,
   matchesFilter,
   mergeDelayMapping,
@@ -299,56 +300,113 @@ export function useResumeAutomaticSelection(
   return [mutate, isPending];
 }
 
-/**
- * 单个节点测速。结果只落在 delay patch 里，不动查询缓存——后端的 history 会在
- * 下一次刷新时带上同样的数字。失败原因走 toast，patch 里只留 failed 标志。
- * silent 供批量测速用：几百个节点各弹一条通知没法看。
- */
+// A tile may be a leaf or a nested group. Share in-flight leaf requests across cards.
 export function useTestProxyLatency(apiConfig: ClashAPIConfig, appConfig: ProxiesAppConfig) {
+  const { getData, queryClient } = useProxiesCache(apiConfig);
   const { latencyTestUrl, latencyTestTimeout, latencyTestExpectedStatus } = appConfig;
+
+  const testOne = useCallback(
+    (name: string, providerName: string | undefined, url: string) =>
+      queryClient.fetchQuery({
+        queryKey: [
+          'leaf-latency',
+          apiConfig,
+          name,
+          providerName,
+          url,
+          latencyTestTimeout,
+          latencyTestExpectedStatus,
+        ],
+        staleTime: 0,
+        gcTime: 0,
+        retry: false,
+        queryFn: async () => {
+          const previousTime = getData()?.proxies[name]?.history?.at(-1)?.time ?? '';
+          setDelayPatch(name, {
+            testing: true,
+            failed: false,
+            waiting: false,
+            number: undefined,
+            previousTime,
+          });
+          let number: number | undefined;
+          let error = '';
+          let waiting = false;
+          try {
+            const res = providerName
+              ? await proxiesAPI.healthcheckProviderProxy(
+                  apiConfig,
+                  providerName,
+                  name,
+                  url,
+                  latencyTestTimeout,
+                  latencyTestExpectedStatus,
+                )
+              : await proxiesAPI.requestDelayForProxy(
+                  apiConfig,
+                  name,
+                  url,
+                  latencyTestTimeout,
+                  latencyTestExpectedStatus,
+                );
+            if (res.ok) {
+              const body = await res.json();
+              if (Number.isFinite(body?.delay) && body.delay > 0) number = body.delay;
+              else error = 'Timeout';
+            } else if (res.status === 425) {
+              // A provider restored after a reload needs its first scheduled health sample.
+              waiting = true;
+            } else error = await readErrorMessage(res, 'Latency test');
+          } catch (err) {
+            error = (err as Error).message || 'Request failed';
+          }
+          setDelayPatch(name, {
+            number,
+            testing: false,
+            failed: !waiting && number === undefined,
+            waiting,
+            previousTime,
+          });
+          return error;
+        },
+      }),
+    [apiConfig, queryClient, getData, latencyTestTimeout, latencyTestExpectedStatus],
+  );
 
   return useCallback(
     async (name: string, providerName?: string, options?: { silent?: boolean }) => {
-      setDelayPatch(name, { testing: true, failed: false });
+      const initial = getData()?.proxies[name];
+      if (!initial) return;
+      if (!Array.isArray(initial.all)) {
+        const error = await testOne(name, providerName, latencyTestUrl);
+        if (error && !options?.silent)
+          toast('error', t('test_latency_failed', { name, message: error }));
+        return;
+      }
 
-      let delayNumber: number | undefined;
-      let message = '';
-      try {
-        const res = providerName
-          ? await proxiesAPI.healthcheckProviderProxy(
-              apiConfig,
-              providerName,
-              name,
-              latencyTestUrl,
-              latencyTestTimeout,
-              latencyTestExpectedStatus,
-            )
-          : await proxiesAPI.requestDelayForProxy(
-              apiConfig,
-              name,
-              latencyTestUrl,
-              latencyTestTimeout,
-              latencyTestExpectedStatus,
-            );
-        if (res.ok) {
-          const body = await res.json().catch((): undefined => undefined);
-          delayNumber = body?.delay;
-        } else {
-          message = await readErrorMessage(res, `Error test latency: ${name}`);
+      // Never call Mihomo's group delay API, which can clear fixed pins.
+      // Both reads are inventory only. Don't close connections when a route changes.
+      const refresh = () =>
+        queryClient.fetchQuery({ ...proxiesQueryOptions(apiConfig), staleTime: 0 });
+      const { proxies } = await refresh();
+      const targets = Array.isArray(proxies[name]?.all) ? latencyTargets(proxies, name) : [];
+      if (!targets.length) {
+        toast('error', t('no_latency_targets', { name }));
+        return;
+      }
+      let next = 0;
+      const worker = async () => {
+        while (next < targets.length) {
+          const leaf = targets[next++];
+          const parent = proxies[leaf.group];
+          const url = parent.testUrl ? resolveGroupTestUrl(parent, appConfig) : latencyTestUrl;
+          await testOne(leaf.name, leaf.providerName, url);
         }
-      } catch (err) {
-        console.error(`Error test latency: ${name}`, err);
-        message = (err as Error).message || 'Request failed';
-      }
-
-      const number = typeof delayNumber === 'number' && delayNumber > 0 ? delayNumber : undefined;
-      const failed = Boolean(message) || number === undefined;
-      setDelayPatch(name, { number, failed, testing: false });
-      if (failed && !options?.silent) {
-        toast('error', t('test_latency_failed', { name, message: message || 'Timeout' }));
-      }
+      };
+      await Promise.all(Array.from({ length: Math.min(6, targets.length) }, worker));
+      await refresh();
     },
-    [apiConfig, latencyTestUrl, latencyTestTimeout, latencyTestExpectedStatus],
+    [apiConfig, appConfig, getData, latencyTestUrl, queryClient, testOne],
   );
 }
 
@@ -362,30 +420,13 @@ async function healthcheckProvider(apiConfig: ClashAPIConfig, name: string, time
   });
 }
 
-/** 整组测速：/group/{name}/delay 一次请求测完整组，mihomo 和 sing-box 都支持 */
+// The header button and a group shown as a card use the same leaf probes.
 export function useTestGroupLatency(
   apiConfig: ClashAPIConfig,
   appConfig: ProxiesAppConfig,
 ): [(groupName: string) => void, boolean] {
-  const { getData } = useProxiesCache(apiConfig);
-  const { snapshot, refresh } = useRefreshAfterLatencyTest(apiConfig, appConfig.autoCloseOldConns);
-  const { latencyTestTimeout, latencyTestExpectedStatus } = appConfig;
-
-  const { mutate, isPending } = useMutation({
-    mutationFn: async (groupName: string) => {
-      const group = getData()?.proxies[groupName];
-      await proxiesAPI.requestDelayForProxyGroup(
-        apiConfig,
-        groupName,
-        resolveGroupTestUrl(group, appConfig),
-        latencyTestTimeout,
-        latencyTestExpectedStatus,
-      );
-    },
-    onMutate: snapshot,
-    onSettled: (_data, _err, _vars, before) => refresh(before),
-  });
-
+  const test = useTestProxyLatency(apiConfig, appConfig);
+  const { mutate, isPending } = useMutation({ mutationFn: (name: string) => test(name) });
   return [mutate, isPending];
 }
 

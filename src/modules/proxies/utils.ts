@@ -108,14 +108,19 @@ export function getProxyLatency(
   if (visited.has(name)) return undefined;
   visited.add(name);
 
-  const latency = delay[name];
-  if (latency && (latency.testing || typeof latency.number === 'number' || latency.failed)) {
-    return latency;
-  }
-
   const proxy = proxies[name];
-  if (proxy && proxy.now && proxies[proxy.now]) {
+  // A group reports the selected chain, never a historical group probe or the fastest peer.
+  if (Array.isArray(proxy?.all)) {
+    if (!proxy.now || !proxy.all.includes(proxy.now) || !Object.hasOwn(proxies, proxy.now))
+      return undefined;
     return getProxyLatency(proxies, delay, proxy.now, visited);
+  }
+  const latency = delay[name];
+  if (
+    latency &&
+    (latency.testing || latency.waiting || typeof latency.number === 'number' || latency.failed)
+  ) {
+    return latency;
   }
 
   const delayFromHistory = proxy?.history?.[proxy.history.length - 1]?.delay;
@@ -138,6 +143,30 @@ export const NonProxyTypes = [
   'LoadBalance',
   'Unknown',
 ];
+
+// Use the full inventory, independent of search, collapse and hide-unavailable settings.
+// A node can be reachable via both a selector and a nested URLTest group.
+export function latencyTargets(proxies: ProxiesMapping, root: string) {
+  const pending = [{ name: root, group: root }];
+  const seen = new Set<string>();
+  const targets: { name: string; providerName?: string; group: string }[] = [];
+  for (const { name, group } of pending) {
+    if (seen.has(name) || !Object.hasOwn(proxies, name)) continue;
+    seen.add(name);
+    const proxy = proxies[name];
+    if (proxy.hidden || /^(DIRECT|COMPATIBLE|PASS|PASS-RULE|REJECT|REJECT-DROP)$/i.test(name))
+      continue;
+    if (Array.isArray(proxy.all)) {
+      for (const child of proxy.all) pending.push({ name: child, group: name });
+    } else if (
+      !NonProxyTypes.includes(proxy.type) &&
+      !['Compatible', 'RejectDrop', 'PassRule'].includes(proxy.type)
+    ) {
+      targets.push({ name, providerName: proxy.providerName, group });
+    }
+  }
+  return targets;
+}
 
 export const SWITCHABLE_GROUP_TYPES: ReadonlySet<string> = new Set([
   'Selector',
@@ -293,6 +322,8 @@ function sameDelayEntry(a: DelayEntry, b: DelayEntry) {
     a.number === b.number &&
     a.failed === b.failed &&
     a.testing === b.testing &&
+    a.waiting === b.waiting &&
+    a.previousTime === b.previousTime &&
     a.updatedAt === b.updatedAt
   );
 }
@@ -324,11 +355,16 @@ export function mergeDelayMapping(
   for (const name of names) {
     const patch = patches[name];
     let entry: DelayEntry | undefined;
-    if (patch && (patch.updatedAt ?? 0) > dataUpdatedAt) {
+    const historyTime = proxies[name]?.history?.at(-1)?.time;
+    // A metadata refresh can still carry the exact same pre-test sample.
+    const unchanged =
+      patch?.previousTime !== undefined && patch.previousTime === (historyTime ?? '');
+    if (patch && (patch.testing || unchanged || (patch.updatedAt ?? 0) > dataUpdatedAt)) {
       entry = patch;
     } else {
       const delay = historyDelayOf(proxies[name]);
-      entry = typeof delay === 'number' ? { number: delay } : patch;
+      entry =
+        typeof delay === 'number' ? { number: delay, failed: delay === 0 && patch?.failed } : patch;
     }
     if (!entry) continue;
     const prevEntry = prev[name];

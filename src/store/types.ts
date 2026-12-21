@@ -64,7 +64,14 @@ export type ProxyItem = {
 export type ProxiesMapping = Record<string, ProxyItem>;
 export type DelayMapping = Record<
   string,
-  { number?: number; failed?: boolean; testing?: boolean; updatedAt?: number }
+  {
+    number?: number;
+    failed?: boolean;
+    testing?: boolean;
+    updatedAt?: number;
+    previousTime?: string;
+    waiting?: boolean;
+  }
 >;
 
 export type ProxyProvider = {

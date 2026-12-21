@@ -1,18 +1,29 @@
 import cx from 'clsx';
 import * as React from 'react';
 
+import { t } from '~/i18n/en';
+
 import s0 from './ProxyLatency.module.scss';
 
 type ProxyLatencyProps = {
   number?: number;
   color: string;
   isTesting?: boolean;
+  failed?: boolean;
+  waiting?: boolean;
   onClick?: () => void;
 };
 
 const ANIMATION_DURATION_MS = 450;
 
-export function ProxyLatency({ number, color, isTesting, onClick }: ProxyLatencyProps) {
+export function ProxyLatency({
+  number,
+  color,
+  isTesting,
+  failed,
+  waiting,
+  onClick,
+}: ProxyLatencyProps) {
   const hasNumber = typeof number === 'number';
   const textRef = React.useRef<HTMLSpanElement>(null);
   const prevNumberRef = React.useRef(number);
@@ -48,7 +59,15 @@ export function ProxyLatency({ number, color, isTesting, onClick }: ProxyLatency
     return () => cancelAnimationFrame(rafId);
   }, [number, hasNumber, isTesting]);
 
-  const label = isTesting ? 'Testing...' : hasNumber ? `${number} ms` : '--';
+  const label = isTesting
+    ? t('latency_testing')
+    : waiting
+      ? t('latency_waiting')
+      : failed
+        ? t('latency_failed')
+        : hasNumber
+          ? `${number} ms`
+          : '--';
 
   const className = cx(s0.proxyLatency, {
     [s0.clickable]: Boolean(onClick),
@@ -56,24 +75,13 @@ export function ProxyLatency({ number, color, isTesting, onClick }: ProxyLatency
     [s0.testing]: isTesting,
   });
 
-  const handleClick = React.useCallback(
-    (e: React.MouseEvent) => {
-      if (!onClick || isTesting) return;
+  const handleActivate = React.useCallback(
+    (e: React.MouseEvent | React.KeyboardEvent) => {
+      if ('key' in e && e.key !== 'Enter' && e.key !== ' ') return;
+      // The parent card switches proxies, even while a latency test is in flight.
       e.preventDefault();
       e.stopPropagation();
-      onClick();
-    },
-    [isTesting, onClick],
-  );
-
-  const handleKeyDown = React.useCallback(
-    (e: React.KeyboardEvent) => {
-      if (!onClick || isTesting) return;
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        e.stopPropagation();
-        onClick();
-      }
+      if (!isTesting) onClick?.();
     },
     [isTesting, onClick],
   );
@@ -84,8 +92,8 @@ export function ProxyLatency({ number, color, isTesting, onClick }: ProxyLatency
       style={{ color: hasNumber ? color : undefined }}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
+      onClick={handleActivate}
+      onKeyDown={handleActivate}
       title={label}
     >
       <span ref={textRef}>{label}</span>
